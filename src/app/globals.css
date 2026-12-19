@@ -135,12 +135,10 @@
 }
 
 .bg-kaamigo-hero {
-  background-color: #1A090F;
+  background-color: #4E101B;
   background-image:
-    radial-gradient(ellipse 68% 72% at 88% -8%, rgba(225, 29, 72, 0.42) 0%, transparent 62%),
-    radial-gradient(ellipse 56% 60% at 8% 105%, rgba(245, 158, 11, 0.22) 0%, transparent 60%),
-    radial-gradient(ellipse 46% 52% at 48% 30%, rgba(190, 30, 54, 0.34) 0%, transparent 70%),
-    linear-gradient(155deg, #1E0A11 0%, #3F0F1D 52%, #6E1428 100%);
+    radial-gradient(ellipse 60% 70% at 10% 10%, rgba(124, 34, 42, 0.55) 0%, transparent 65%),
+    linear-gradient(180deg, #621B22 0%, #510F1B 50%, #4C1519 100%);
 }
 
 .tabular-nums-strict {

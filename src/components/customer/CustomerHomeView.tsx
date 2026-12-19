@@ -443,9 +443,68 @@ export function CustomerHomeView({
 
   return (
     <div className="min-h-[100dvh] bg-[#FAF8F5] pb-24 text-[#121011] lg:pb-14">
-      {/* 1. WARM ATMOSPHERIC HERO BAND (Urban Company Hospitality + Kaamigo Crimson Mesh) */}
-      <header className="bg-kaamigo-hero dark relative overflow-hidden rounded-b-[34px] text-white shadow-[0_22px_56px_-16px_rgba(48,10,22,0.48)]">
-        <div className="relative mx-auto max-w-5xl px-4 pt-4 pb-7 sm:px-6 lg:px-8 lg:pt-6 lg:pb-9">
+      {/* 1. EDITORIAL HERO BAND WITH LIVE KAAMIGO TECHNICIANS PHOTO */}
+      <header className="bg-kaamigo-hero dark relative rounded-b-[32px] text-white shadow-[0_24px_60px_-18px_rgba(48,10,18,0.52)] sm:rounded-b-[38px]">
+        {/* Desktop & Tablet Seamless Right-Anchored Hero Photo Layer */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 hidden overflow-hidden rounded-b-[32px] sm:rounded-b-[38px] md:block"
+        >
+          <div className="relative mx-auto h-full max-w-[1440px]">
+            <div
+              className="absolute inset-y-0 right-0 w-[82%] lg:w-[75%] xl:w-[72%]"
+              style={{
+                maskImage:
+                  "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.55) 16%, black 34%, black 100%)",
+                WebkitMaskImage:
+                  "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.55) 16%, black 34%, black 100%)",
+              }}
+            >
+              <Image
+                src="/images/kaamigo-hero-pros.jpg"
+                alt=""
+                fill
+                priority
+                sizes="(min-width: 1280px) 1040px, (min-width: 768px) 82vw, 100vw"
+                className="object-cover object-[100%_16%]"
+              />
+              {/* Soft Left Text-Readability Wash Over the Photo's Built-In Burgundy Fade */}
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "linear-gradient(90deg, rgba(78,16,27,0.72) 0%, rgba(78,16,27,0.34) 30%, rgba(78,16,27,0) 56%)",
+                }}
+              />
+              {/* Top Scrim for Razor-Sharp Navbar Pill Readability */}
+              <div
+                className="absolute inset-x-0 top-0 h-24"
+                style={{
+                  background:
+                    "linear-gradient(180deg, rgba(44,8,15,0.58) 0%, rgba(44,8,15,0.18) 56%, rgba(44,8,15,0) 100%)",
+                }}
+              />
+              {/* Subtle Bottom Grounding Vignette */}
+              <div
+                className="absolute inset-x-0 bottom-0 h-24"
+                style={{
+                  background:
+                    "linear-gradient(0deg, rgba(44,8,15,0.52) 0%, rgba(44,8,15,0.14) 55%, rgba(44,8,15,0) 100%)",
+                }}
+              />
+              {/* Subtle Lower-Right Corner Studio Vignette */}
+              <div
+                className="absolute right-0 bottom-0 h-24 w-28"
+                style={{
+                  background:
+                    "radial-gradient(circle at 100% 100%, rgba(28,8,12,0.88) 0%, rgba(28,8,12,0.45) 45%, transparent 72%)",
+                }}
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="relative z-10 mx-auto max-w-6xl px-4 pt-4 pb-0 sm:px-6 md:min-h-[452px] md:pb-8 lg:min-h-[484px] lg:px-8 lg:pt-5 lg:pb-10">
           {/* Top Society Location & Quick Controls */}
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
@@ -458,13 +517,13 @@ export function CustomerHomeView({
                   onClick={() => setIsEditingAddress((prev) => !prev)}
                   className="group flex min-w-0 items-center gap-1 text-left"
                 >
-                  <span className="truncate font-heading text-base font-extrabold tracking-tight text-white sm:text-lg">
+                  <span className="truncate font-heading text-base font-extrabold tracking-tight text-white drop-shadow-xs sm:text-lg">
                     {societyTitle}
                   </span>
-                  <ChevronDown className="h-4 w-4 shrink-0 text-white/75 transition group-hover:text-white" />
+                  <ChevronDown className="h-4 w-4 shrink-0 text-white/80 transition group-hover:text-white" />
                 </button>
               </div>
-              <p className="mt-0.5 flex items-center gap-1 pl-10.5 text-xs text-rose-100/80">
+              <p className="mt-0.5 flex items-center gap-1 pl-10.5 text-xs text-rose-100/85">
                 <MapPin className="h-3 w-3 shrink-0 text-rose-200" />
                 <span className="truncate">{serviceAddress}</span>
               </p>
@@ -474,7 +533,7 @@ export function CustomerHomeView({
               <LiquidButton
                 size="sm"
                 onClick={onOpenBookings}
-                className="hidden h-10 bg-white/[0.08] px-4 text-xs font-semibold text-white sm:inline-flex"
+                className="hidden h-10 rounded-full bg-black/30 px-4 text-xs font-semibold text-white backdrop-blur-md hover:bg-black/45 sm:inline-flex"
               >
                 <Receipt className="h-3.5 w-3.5" />
                 <span>Bookings</span>
@@ -492,10 +551,10 @@ export function CustomerHomeView({
                 <LiquidButton
                   size="sm"
                   type="button"
-                  className="h-10 bg-white/[0.08] px-4 text-xs font-semibold text-white"
+                  className="h-10 rounded-full bg-black/30 px-4 text-xs font-semibold text-white backdrop-blur-md hover:bg-black/45"
                 >
                   <span>Partner App</span>
-                  <ArrowUpRight className="h-3.5 w-3.5 text-white/80" />
+                  <ArrowUpRight className="h-3.5 w-3.5 text-white/85" />
                 </LiquidButton>
               </Link>
 
@@ -505,56 +564,67 @@ export function CustomerHomeView({
                 onClick={onOpenBookings}
                 title="Priya Sharma"
                 aria-label="Account and bookings"
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-white font-heading text-xs font-extrabold text-[#121011] shadow-md"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-white font-heading text-xs font-extrabold text-[#121011] shadow-md ring-2 ring-white/25"
               >
                 P
               </motion.button>
             </div>
           </div>
 
-          {/* Inline Address Editor */}
-          <AnimatePresence>
-            {isEditingAddress && (
-              <motion.div
-                initial={{ opacity: 0, height: 0, marginTop: 0 }}
-                animate={{ opacity: 1, height: "auto", marginTop: 12 }}
-                exit={{ opacity: 0, height: 0, marginTop: 0 }}
-                className="overflow-hidden"
-              >
-                <div className="flex items-center gap-2 rounded-2xl border border-white/25 bg-black/30 p-2 backdrop-blur-md">
-                  <MapPin className="ml-1.5 h-4 w-4 shrink-0 text-rose-200" />
-                  <input
-                    type="text"
-                    aria-label="Edit home address"
-                    value={serviceAddress}
-                    onChange={(e) => onChangeAddress(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") setIsEditingAddress(false);
-                    }}
-                    className="h-8 min-w-0 flex-1 bg-transparent text-xs font-semibold text-white placeholder:text-white/60 focus:outline-none"
-                    placeholder="Enter your society or street address"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setIsEditingAddress(false)}
-                    className="h-8 rounded-xl bg-white px-3 text-xs font-bold text-[#121011]"
-                  >
-                    Save
-                  </button>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+          {/* Left Hero Editorial Column (Leaves Right Side Unobstructed for the 3 Kaamigo Pros) */}
+          <div className="md:max-w-[52%] lg:max-w-[49%]">
+            {/* Inline Address Editor */}
+            <AnimatePresence>
+              {isEditingAddress && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0, marginTop: 0 }}
+                  animate={{ opacity: 1, height: "auto", marginTop: 12 }}
+                  exit={{ opacity: 0, height: 0, marginTop: 0 }}
+                  className="overflow-hidden"
+                >
+                  <div className="flex items-center gap-2 rounded-2xl border border-white/25 bg-black/35 p-2 backdrop-blur-md">
+                    <MapPin className="ml-1.5 h-4 w-4 shrink-0 text-rose-200" />
+                    <input
+                      type="text"
+                      aria-label="Edit home address"
+                      value={serviceAddress}
+                      onChange={(e) => onChangeAddress(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") setIsEditingAddress(false);
+                      }}
+                      className="h-8 min-w-0 flex-1 bg-transparent text-xs font-semibold text-white placeholder:text-white/60 focus:outline-none"
+                      placeholder="Enter your society or street address"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setIsEditingAddress(false)}
+                      className="h-8 rounded-xl bg-white px-3 text-xs font-bold text-[#121011]"
+                    >
+                      Save
+                    </button>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
-          {/* Editorial Warm Greeting (Prestige UI TextReveal + RotatingWords) */}
-          <div className="mt-6 flex flex-wrap items-end justify-between gap-3">
-            <div>
+            {/* Live Active Pros Pill */}
+            <div className="mt-5 md:mt-8">
+              <span className="inline-flex items-center gap-2 rounded-full border border-emerald-300/30 bg-emerald-400/15 px-3 py-1 text-[11px] font-semibold text-emerald-100 backdrop-blur-md sm:text-xs">
+                <span className="h-2 w-2 animate-pulse rounded-full bg-[#34D399]" />
+                <AnimatedShinyText className="text-emerald-100">
+                  {totalFreePros} verified pros active within 3 km
+                </AnimatedShinyText>
+              </span>
+            </div>
+
+            {/* Editorial Warm Greeting (Prestige UI TextReveal + RotatingWords) */}
+            <div className="mt-3">
               <TextReveal
                 as="h1"
                 text="Hi Priya, what can we fix today?"
-                className="font-heading text-[26px] leading-[1.14] font-extrabold tracking-tight text-white sm:text-4xl"
+                className="font-heading text-[28px] leading-[1.1] font-extrabold tracking-tight text-white drop-shadow-xs sm:text-4xl lg:text-[42px]"
               />
-              <p className="mt-1.5 text-xs text-rose-100/85 sm:text-sm">
+              <p className="mt-2 text-xs text-rose-100/90 sm:text-sm">
                 Verified neighborhood{" "}
                 <RotatingWords
                   words={HERO_ROLES}
@@ -565,207 +635,251 @@ export function CustomerHomeView({
               </p>
             </div>
 
-            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-300/30 bg-emerald-400/15 px-3.5 py-1.5 text-xs font-semibold text-emerald-100 backdrop-blur-md">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-[#34D399]" />
-              <AnimatedShinyText className="text-emerald-100">
-                {totalFreePros} pros active within 3 km
-              </AnimatedShinyText>
-            </span>
-          </div>
-
-          {/* Prominent White Pill Search Bar with Live Rotating Hints */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
-            className="relative mt-5"
-          >
-            <div
-              className={`relative flex h-13.5 items-center gap-3 rounded-full bg-white px-4.5 text-[#121011] shadow-[0_14px_34px_-10px_rgba(0,0,0,0.36)] transition-all duration-200 ${
-                isSearchFocused
-                  ? "ring-4 ring-white/30"
-                  : "hover:shadow-[0_18px_38px_-10px_rgba(0,0,0,0.44)]"
-              }`}
+            {/* Prominent White Pill Search Bar with Live Rotating Hints */}
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
+              className="relative mt-5"
             >
-              <Search className="h-4.5 w-4.5 shrink-0 text-[#64606A]" />
+              <div
+                className={`relative flex h-13.5 items-center gap-3 rounded-full bg-white px-4.5 text-[#121011] shadow-[0_16px_36px_-10px_rgba(0,0,0,0.42)] transition-all duration-200 ${
+                  isSearchFocused
+                    ? "ring-4 ring-white/35"
+                    : "hover:shadow-[0_20px_42px_-10px_rgba(0,0,0,0.5)]"
+                }`}
+              >
+                <Search className="h-4.5 w-4.5 shrink-0 text-[#64606A]" />
 
-              <div className="relative flex h-full min-w-0 flex-1 items-center">
-                <input
-                  type="text"
-                  aria-label="Search for a home repair service"
-                  value={searchQuery}
-                  onFocus={() => setIsSearchFocused(true)}
-                  onBlur={() => setIsSearchFocused(false)}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" && searchMatches.length > 0) {
-                      const top = searchMatches[0];
-                      onSelectService(top.trade, top.prefillNote);
-                    }
-                  }}
-                  className="relative z-10 h-full w-full bg-transparent text-sm font-medium text-[#121011] focus:outline-none"
-                />
+                <div className="relative flex h-full min-w-0 flex-1 items-center">
+                  <input
+                    type="text"
+                    aria-label="Search for a home repair service"
+                    value={searchQuery}
+                    onFocus={() => setIsSearchFocused(true)}
+                    onBlur={() => setIsSearchFocused(false)}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && searchMatches.length > 0) {
+                        const top = searchMatches[0];
+                        onSelectService(top.trade, top.prefillNote);
+                      }
+                    }}
+                    className="relative z-10 h-full w-full bg-transparent text-sm font-medium text-[#121011] focus:outline-none"
+                  />
 
-                {/* Animated Rotating Placeholder (Urban Company / Swiggy Signature) */}
-                {!searchQuery && (
-                  <div className="pointer-events-none absolute inset-0 flex items-center overflow-hidden text-sm text-[#64606A]">
-                    <span className="mr-1 shrink-0">Search for</span>
-                    <AnimatePresence mode="wait">
-                      <motion.span
-                        key={rotatingHint}
-                        initial={{ opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -8 }}
-                        transition={{ duration: 0.24 }}
-                        className="truncate font-semibold text-[#121011]/70"
-                      >
-                        &lsquo;{rotatingHint}&rsquo;
-                      </motion.span>
-                    </AnimatePresence>
-                  </div>
+                  {/* Animated Rotating Placeholder (Urban Company / Swiggy Signature) */}
+                  {!searchQuery && (
+                    <div className="pointer-events-none absolute inset-0 flex items-center overflow-hidden text-sm text-[#64606A]">
+                      <span className="mr-1 shrink-0">Search for</span>
+                      <AnimatePresence mode="wait">
+                        <motion.span
+                          key={rotatingHint}
+                          initial={{ opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -8 }}
+                          transition={{ duration: 0.24 }}
+                          className="truncate font-semibold text-[#121011]/75"
+                        >
+                          &lsquo;{rotatingHint}&rsquo;
+                        </motion.span>
+                      </AnimatePresence>
+                    </div>
+                  )}
+                </div>
+
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    aria-label="Clear search"
+                    className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F7F5F2] text-[#64606A] hover:text-[#121011]"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
                 )}
               </div>
 
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery("")}
-                  aria-label="Clear search"
-                  className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F7F5F2] text-[#64606A] hover:text-[#121011]"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              )}
-            </div>
-
-            {/* Instant Search Results Glass Popover */}
-            <AnimatePresence>
-              {trimmedQuery && (
-                <motion.div
-                  initial={{ opacity: 0, y: -6, scale: 0.99 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -6, scale: 0.99 }}
-                  transition={{ duration: 0.18 }}
-                  className="apple-glass absolute inset-x-0 top-15.5 z-30 rounded-[26px] p-2 text-[#121011]"
-                >
-                  {searchMatches.length > 0 ? (
-                    <div className="space-y-1">
-                      {searchMatches.map((match) => (
-                        <button
-                          key={match.id}
-                          type="button"
-                          onClick={() =>
-                            onSelectService(match.trade, match.prefillNote)
-                          }
-                          className="flex w-full items-center justify-between gap-3 rounded-2xl px-3 py-2 text-left transition hover:bg-black/[0.04]"
-                        >
-                          <div className="flex min-w-0 items-center gap-3">
-                            <div
-                              className={`relative h-10 w-10 shrink-0 overflow-hidden rounded-xl border border-black/[0.06] ${match.tileBg} p-1`}
-                            >
-                              <Image
-                                src={match.iconSrc}
-                                alt={match.label}
-                                fill
-                                sizes="40px"
-                                className="object-contain p-0.5"
-                              />
-                            </div>
-                            <div className="min-w-0">
-                              <div className="truncate text-xs font-bold text-[#121011]">
-                                {match.label}
-                              </div>
-                              <div className="truncate text-[11px] text-[#64606A]">
-                                {match.trade} · {match.sublabel}
-                              </div>
-                            </div>
-                          </div>
-                          <ArrowRight className="h-4 w-4 shrink-0 text-[#64606A]" />
-                        </button>
-                      ))}
-                    </div>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onSelectService("Electrical", debouncedQuery.trim())
-                      }
-                      className="flex w-full items-center justify-between rounded-2xl px-3.5 py-2.5 text-left text-xs font-semibold text-[#121011] hover:bg-black/[0.04]"
-                    >
-                      <span>
-                        Continue with &ldquo;{debouncedQuery.trim()}&rdquo;
-                      </span>
-                      <ArrowRight className="h-4 w-4 text-[#64606A]" />
-                    </button>
-                  )}
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </motion.div>
-
-          {/* Horizontal Promise & Quick-Action Strip */}
-          <div className="no-scrollbar mt-5 flex gap-2.5 overflow-x-auto pb-1">
-            {[
-              {
-                title: "10-Min Urgent",
-                sub: "Live nearby pros",
-                icon: Zap,
-                tint: "bg-amber-300/20 text-amber-200",
-                trade: "Electrical" as Trade,
-              },
-              {
-                title: "Photo Helper",
-                sub: "Carry exact spares",
-                icon: Camera,
-                tint: "bg-sky-300/20 text-sky-200",
-                trade: "Electrical" as Trade,
-              },
-              {
-                title: "15-Day Shield",
-                sub: "Free rework cover",
-                icon: ShieldCheck,
-                tint: "bg-emerald-300/20 text-emerald-200",
-                trade: "Plumbing" as Trade,
-              },
-              {
-                title: "Book a Slot",
-                sub: "Today or tomorrow",
-                icon: Calendar,
-                tint: "bg-white/20 text-white",
-                trade: "AC & Appliance" as Trade,
-              },
-            ].map((card) => {
-              const Icon = card.icon;
-              return (
-                <motion.button
-                  key={card.title}
-                  type="button"
-                  whileTap={{ scale: 0.96 }}
-                  onClick={() => onSelectService(card.trade)}
-                  className="flex min-w-[162px] shrink-0 items-center gap-3 rounded-2xl border border-white/15 bg-white/10 px-3.5 py-2.5 text-left backdrop-blur-md transition hover:bg-white/18 sm:flex-1"
-                >
-                  <span
-                    className={`flex h-9.5 w-9.5 shrink-0 items-center justify-center rounded-xl ${card.tint}`}
+              {/* Instant Search Results Glass Popover */}
+              <AnimatePresence>
+                {trimmedQuery && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -6, scale: 0.99 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -6, scale: 0.99 }}
+                    transition={{ duration: 0.18 }}
+                    className="apple-glass absolute inset-x-0 top-15.5 z-40 rounded-[26px] p-2 text-[#121011]"
                   >
-                    <Icon className="h-4.5 w-4.5" />
-                  </span>
-                  <div>
-                    <div className="text-xs font-bold text-white">
-                      {card.title}
-                    </div>
-                    <div className="text-[11px] text-rose-100/80">
-                      {card.sub}
-                    </div>
-                  </div>
-                </motion.button>
-              );
-            })}
+                    {searchMatches.length > 0 ? (
+                      <div className="space-y-1">
+                        {searchMatches.map((match) => (
+                          <button
+                            key={match.id}
+                            type="button"
+                            onClick={() =>
+                              onSelectService(match.trade, match.prefillNote)
+                            }
+                            className="flex w-full items-center justify-between gap-3 rounded-2xl px-3 py-2 text-left transition hover:bg-black/[0.04]"
+                          >
+                            <div className="flex min-w-0 items-center gap-3">
+                              <div
+                                className={`relative h-10 w-10 shrink-0 overflow-hidden rounded-xl border border-black/[0.06] ${match.tileBg} p-1`}
+                              >
+                                <Image
+                                  src={match.iconSrc}
+                                  alt={match.label}
+                                  fill
+                                  sizes="40px"
+                                  className="object-contain p-0.5"
+                                />
+                              </div>
+                              <div className="min-w-0">
+                                <div className="truncate text-xs font-bold text-[#121011]">
+                                  {match.label}
+                                </div>
+                                <div className="truncate text-[11px] text-[#64606A]">
+                                  {match.trade} · {match.sublabel}
+                                </div>
+                              </div>
+                            </div>
+                            <ArrowRight className="h-4 w-4 shrink-0 text-[#64606A]" />
+                          </button>
+                        ))}
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onSelectService("Electrical", debouncedQuery.trim())
+                        }
+                        className="flex w-full items-center justify-between rounded-2xl px-3.5 py-2.5 text-left text-xs font-semibold text-[#121011] hover:bg-black/[0.04]"
+                      >
+                        <span>
+                          Continue with &ldquo;{debouncedQuery.trim()}&rdquo;
+                        </span>
+                        <ArrowRight className="h-4 w-4 text-[#64606A]" />
+                      </button>
+                    )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.div>
+
+            {/* Compact Promise & Quick-Action Strip (Desktop & Tablet Left Column) */}
+            <div className="mt-5 hidden flex-wrap gap-2 md:flex">
+              {[
+                {
+                  title: "10-Min Urgent",
+                  icon: Zap,
+                  tint: "bg-amber-300/20 text-amber-200",
+                  trade: "Electrical" as Trade,
+                  lane: "URGENT" as BookingLane,
+                },
+                {
+                  title: "Photo Helper",
+                  icon: Camera,
+                  tint: "bg-sky-300/20 text-sky-200",
+                  trade: "Electrical" as Trade,
+                  lane: "URGENT" as BookingLane,
+                },
+                {
+                  title: "15-Day Shield",
+                  icon: ShieldCheck,
+                  tint: "bg-emerald-300/20 text-emerald-200",
+                  trade: "Plumbing" as Trade,
+                  lane: "URGENT" as BookingLane,
+                },
+                {
+                  title: "Book a Slot",
+                  icon: Calendar,
+                  tint: "bg-white/20 text-white",
+                  trade: "AC & Appliance" as Trade,
+                  lane: "SCHEDULED" as BookingLane,
+                },
+              ].map((pill) => {
+                const Icon = pill.icon;
+                return (
+                  <motion.button
+                    key={pill.title}
+                    type="button"
+                    whileHover={{ y: -1 }}
+                    whileTap={{ scale: 0.96 }}
+                    onClick={() => onSelectService(pill.trade, undefined, pill.lane)}
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/18 bg-black/22 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-md transition hover:border-white/30 hover:bg-black/35"
+                  >
+                    <span
+                      className={`flex h-5.5 w-5.5 items-center justify-center rounded-full ${pill.tint}`}
+                    >
+                      <Icon className="h-3 w-3" />
+                    </span>
+                    <span>{pill.title}</span>
+                  </motion.button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* Mobile Seamless Visual Showcase Band (All 3 Pros Uncropped Below Search) */}
+        <div className="relative mt-3 aspect-[16/9] min-h-[210px] w-full overflow-hidden rounded-b-[32px] sm:rounded-b-[38px] md:hidden">
+          <div
+            className="absolute inset-0"
+            style={{
+              maskImage:
+                "linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.7) 14%, black 26%, black 100%)",
+              WebkitMaskImage:
+                "linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.7) 14%, black 26%, black 100%)",
+            }}
+          >
+            <Image
+              src="/images/kaamigo-hero-pros.jpg"
+              alt="Verified Kaamigo technicians in Adajan, Surat"
+              fill
+              priority
+              sizes="100vw"
+              className="object-cover object-[100%_14%]"
+            />
+          </div>
+          {/* Left Feather Framing Stacked Quick Action Pills in the Burgundy Left Space */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 w-[46%]"
+            style={{
+              background:
+                "linear-gradient(90deg, rgba(78,16,27,0.88) 0%, rgba(78,16,27,0.48) 62%, rgba(78,16,27,0) 100%)",
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute right-0 bottom-0 h-16 w-20"
+            style={{
+              background:
+                "radial-gradient(circle at 100% 100%, rgba(28,8,12,0.88) 0%, rgba(28,8,12,0.4) 48%, transparent 72%)",
+            }}
+          />
+          <div className="relative z-10 flex h-full flex-col justify-end gap-2 px-4 pb-4">
+            <button
+              type="button"
+              onClick={() => onSelectService("Electrical", undefined, "URGENT")}
+              className="inline-flex w-fit items-center gap-2 rounded-full border border-white/20 bg-black/35 px-3 py-1.5 text-[11px] font-semibold text-white backdrop-blur-md"
+            >
+              <Zap className="h-3.5 w-3.5 text-amber-300" />
+              <span>10-Min Urgent</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onSelectService("Plumbing", undefined, "URGENT")}
+              className="inline-flex w-fit items-center gap-2 rounded-full border border-white/20 bg-black/35 px-3 py-1.5 text-[11px] font-semibold text-white backdrop-blur-md"
+            >
+              <ShieldCheck className="h-3.5 w-3.5 text-emerald-300" />
+              <span>15-Day Shield</span>
+            </button>
           </div>
         </div>
       </header>
 
       {/* 2. MAIN WARM CONSUMER CATALOG */}
-      <main className="mx-auto max-w-5xl space-y-9 px-4 pt-7 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-6xl space-y-9 px-4 pt-7 sm:px-6 lg:px-8">
         {/* Primary 3D Studio Service Cards */}
         <section>
           <div className="flex items-baseline justify-between">
