@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 720" fill="none">
+  <defs>
+    <linearGradient id="tableBg" x1="0" y1="0" x2="560" y2="720" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E2E8F0"/>
+      <stop offset="100%" stop-color="#CBD5E1"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="60" y1="30" x2="500" y2="690" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFDF7"/>
+      <stop offset="100%" stop-color="#FEFCE8"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Countertop Backdrop -->
+  <rect width="560" height="720" fill="url(#tableBg)"/>
+
+  <!-- Receipt Drop Shadow -->
+  <rect x="64" y="42" width="440" height="644" rx="8" fill="#0F172A" fill-opacity="0.14"/>
+
+  <!-- Thermal / Carbon Cash Memo Sheet with Zig-Zag Top & Bottom Edges -->
+  <path d="M56 44 L72 34 L88 44 L104 34 L120 44 L136 34 L152 44 L168 34 L184 44 L200 34 L216 44 L232 34 L248 44 L264 34 L280 44 L296 34 L312 44 L328 34 L344 44 L360 34 L376 44 L392 34 L408 44 L424 34 L440 44 L456 34 L472 44 L488 34 L500 44 V672 L488 682 L472 672 L456 682 L440 672 L424 682 L408 672 L392 682 L376 672 L360 682 L344 672 L328 682 L312 672 L296 682 L280 672 L264 682 L248 672 L232 682 L216 672 L200 682 L184 672 L168 682 L152 672 L136 682 L120 672 L104 682 L88 672 L72 682 L56 672 Z" fill="url(#paper)" stroke="#D6D3D1" stroke-width="2"/>
+
+  <!-- Top Crimson Accent Strip -->
+  <rect x="80" y="64" width="396" height="6" rx="3" fill="#BE1E36"/>
+
+  <!-- Shop Header -->
+  <text x="278" y="106" text-anchor="middle" fill="#0F1115" font-family="system-ui, -apple-system, sans-serif" font-size="25" font-weight="900" letter-spacing="0.04em">PATEL ELECTRICALS</text>
+  <text x="278" y="129" text-anchor="middle" fill="#475569" font-family="system-ui, sans-serif" font-size="13" font-weight="600">Shop 14, Honey Park Cross Rd, Adajan, Surat</text>
+  <text x="278" y="148" text-anchor="middle" fill="#64748B" font-family="monospace" font-size="12" font-weight="700">GSTIN: 24AAKFP4102M1Z8  |  Ph: 98250-41020</text>
+
+  <!-- Dashed Divider -->
+  <line x1="80" y1="168" x2="476" y2="168" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+  <!-- Cash Memo Metadata Row -->
+  <rect x="80" y="182" width="136" height="28" rx="6" fill="#0F1115"/>
+  <text x="148" y="200" text-anchor="middle" fill="#FFFFFF" font-family="monospace" font-size="13" font-weight="800">BILL #4102</text>
+
+  <text x="476" y="195" text-anchor="end" fill="#334155" font-family="monospace" font-size="12" font-weight="700">CASH / MRP MEMO</text>
+  <text x="476" y="212" text-anchor="end" fill="#64748B" font-family="monospace" font-size="11">Adajan Counter • Genuine Spares</text>
+
+  <!-- Table Header -->
+  <rect x="80" y="232" width="396" height="32" rx="4" fill="#F1F5F9"/>
+  <text x="92" y="253" fill="#334155" font-family="monospace" font-size="12" font-weight="800">ITEM DESCRIPTION</text>
+  <text x="366" y="253" text-anchor="end" fill="#334155" font-family="monospace" font-size="12" font-weight="800">QTY</text>
+  <text x="464" y="253" text-anchor="end" fill="#334155" font-family="monospace" font-size="12" font-weight="800">MRP (₹)</text>
+
+  <!-- Item 1 -->
+  <text x="92" y="294" fill="#0F1115" font-family="system-ui, sans-serif" font-size="14" font-weight="700">1× Anchor 6A Modular Switch</text>
+  <text x="92" y="313" fill="#64748B" font-family="monospace" font-size="11">ISI Certified • White Plate Spare</text>
+  <text x="366" y="296" text-anchor="end" fill="#334155" font-family="monospace" font-size="13" font-weight="700">1</text>
+  <text x="464" y="296" text-anchor="end" fill="#0F1115" font-family="monospace" font-size="14" font-weight="800">₹160.00</text>
+  <line x1="88" y1="328" x2="468" y2="328" stroke="#E2E8F0" stroke-width="1"/>
+
+  <!-- Item 2 -->
+  <text x="92" y="358" fill="#0F1115" font-family="system-ui, sans-serif" font-size="14" font-weight="700">1× MCB Box (4-Way + 16A MCB)</text>
+  <text x="92" y="377" fill="#64748B" font-family="monospace" font-size="11">Heavy-Duty Copper Busbar Enclosure</text>
+  <text x="366" y="360" text-anchor="end" fill="#334155" font-family="monospace" font-size="13" font-weight="700">1</text>
+  <text x="464" y="360" text-anchor="end" fill="#0F1115" font-family="monospace" font-size="14" font-weight="800">₹640.00</text>
+
+  <!-- Summary Highlight Box -->
+  <rect x="80" y="402" width="396" height="44" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="278" y="429" text-anchor="middle" fill="#92400E" font-family="system-ui, sans-serif" font-size="13" font-weight="800">1× Anchor 6A Switch + MCB Box — ₹800</text>
+
+  <!-- Divider & Total Payable -->
+  <line x1="80" y1="472" x2="476" y2="472" stroke="#0F1115" stroke-width="2"/>
+  <text x="92" y="505" fill="#475569" font-family="monospace" font-size="13" font-weight="700">GST Included (Actual MRP)</text>
+  <text x="464" y="505" text-anchor="end" fill="#475569" font-family="monospace" font-size="13" font-weight="700">0% Markup</text>
+
+  <text x="92" y="544" fill="#0F1115" font-family="system-ui, sans-serif" font-size="20" font-weight="900">NET SHOP BILL</text>
+  <text x="464" y="546" text-anchor="end" fill="#0F1115" font-family="monospace" font-size="26" font-weight="900">₹800.00</text>
+
+  <line x1="80" y1="566" x2="476" y2="566" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+  <!-- Official Emerald Rubber Stamp: PAID • ACTUAL MRP -->
+  <g transform="translate(100, 585) rotate(-8)">
+    <rect x="0" y="0" width="184" height="54" rx="10" fill="#ECFDF5" fill-opacity="0.88" stroke="#059669" stroke-width="3"/>
+    <rect x="5" y="5" width="174" height="44" rx="6" stroke="#059669" stroke-width="1" stroke-dasharray="4 3"/>
+    <text x="92" y="26" text-anchor="middle" fill="#059669" font-family="system-ui, sans-serif" font-size="15" font-weight="900" letter-spacing="0.08em">PAID • ACTUAL MRP</text>
+    <text x="92" y="42" text-anchor="middle" fill="#047857" font-family="monospace" font-size="10" font-weight="700">VERIFIED SHOP RECEIPT</text>
+  </g>
+
+  <!-- Shopkeeper Signature Area -->
+  <path d="M332 616 C348 594, 366 594, 362 614 C358 628, 384 600, 396 604 C408 608, 404 624, 422 612 C436 602, 446 616, 464 608" stroke="#1E3A8A" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+  <text x="402" y="644" text-anchor="middle" fill="#64748B" font-family="monospace" font-size="10" font-weight="700">For PATEL ELECTRICALS</text>
+</svg>

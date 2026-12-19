@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" fill="none">
+  <defs>
+    <linearGradient id="cab" x1="0" y1="0" x2="0" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E2E8F0"/>
+      <stop offset="76%" stop-color="#CBD5E1"/>
+      <stop offset="77%" stop-color="#94A3B8"/>
+      <stop offset="100%" stop-color="#64748B"/>
+    </linearGradient>
+    <linearGradient id="pvc" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="50%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#CBD5E1"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Under-Sink Cabinet Backdrop -->
+  <rect width="640" height="420" fill="url(#cab)"/>
+  <rect x="0" y="324" width="640" height="96" fill="#475569"/>
+
+  <!-- Tile Grid Lines -->
+  <path d="M0 110 H640 M0 220 H640 M160 0 V324 M320 0 V324 M480 0 V324" stroke="#94A3B8" stroke-opacity="0.32" stroke-width="1.5"/>
+
+  <!-- Stainless Sink Basin Bottom -->
+  <path d="M170 0 H410 L385 56 H195 Z" fill="#94A3B8" stroke="#64748B" stroke-width="3"/>
+  <rect x="262" y="56" width="56" height="28" rx="4" fill="#64748B"/>
+
+  <!-- Vertical Tailpiece Pipe -->
+  <rect x="271" y="84" width="38" height="96" fill="url(#pvc)" stroke="#94A3B8" stroke-width="2"/>
+
+  <!-- Wall Outlet Horizontal Pipe -->
+  <rect x="372" y="182" width="268" height="40" fill="url(#pvc)" stroke="#94A3B8" stroke-width="2"/>
+  <ellipse cx="634" cy="202" rx="8" ry="26" fill="#64748B"/>
+
+  <!-- U-Bend P-Trap Assembly -->
+  <path d="M290 180 V240 C290 278, 358 278, 358 238 V202 H382" stroke="#CBD5E1" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M290 180 V240 C290 278, 358 278, 358 238 V202 H382" stroke="#FFFFFF" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Slip-Joint Collar Nuts (Left One Loose & Leaking!) -->
+  <rect x="262" y="168" width="56" height="22" rx="6" transform="rotate(-5 290 179)" fill="#E2E8F0" stroke="#EF4444" stroke-width="2.5"/>
+  <rect x="332" y="192" width="54" height="20" rx="5" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2"/>
+
+  <!-- Water Leak Spray & Falling Droplets -->
+  <circle cx="292" cy="192" r="24" fill="#38BDF8" fill-opacity="0.22"/>
+  <path d="M266 185 C248 178, 238 188, 228 198" stroke="#0284C7" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M316 188 C332 182, 342 192, 348 204" stroke="#0284C7" stroke-width="3.5" stroke-linecap="round"/>
+
+  <!-- Droplets -->
+  <path d="M286 276 C286 276, 276 292, 276 298 C276 304, 281 308, 286 308 C291 308, 296 304, 296 298 C296 292, 286 276, 286 276 Z" fill="#0EA5E9"/>
+  <path d="M312 302 C312 302, 304 315, 304 320 C304 325, 308 328, 312 328 C316 328, 320 325, 320 320 C320 315, 312 302, 312 302 Z" fill="#38BDF8"/>
+  <path d="M262 246 C262 246, 255 258, 255 263 C255 267, 258 270, 262 270 C266 270, 269 267, 269 263 C269 258, 262 246, 262 246 Z" fill="#0284C7"/>
+
+  <!-- Water Puddle on Cabinet Floor -->
+  <ellipse cx="296" cy="364" rx="118" ry="22" fill="#0284C7" fill-opacity="0.45"/>
+  <ellipse cx="296" cy="364" rx="82" ry="13" fill="#38BDF8" fill-opacity="0.65"/>
+  <ellipse cx="296" cy="364" rx="44" ry="6" fill="#BAE6FD" fill-opacity="0.8"/>
+
+  <!-- Label Tag -->
+  <rect x="24" y="24" width="178" height="34" rx="17" fill="#0F1115" fill-opacity="0.82"/>
+  <circle cx="44" cy="41" r="5" fill="#38BDF8"/>
+  <text x="58" y="46" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Sink P-Trap Leak</text>
+</svg>

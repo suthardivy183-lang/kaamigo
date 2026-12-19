@@ -1,26 +1,350 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Kaamigo Warm Consumer & Tech Expo Brand System */
+  --brand-crimson: #BE1E36;
+  --brand-crimson-hover: #9A1429;
+  --brand-crimson-soft: #FDF2F4;
+
+  --brand-ink: #121011;
+  --surface-warm: #FAF8F5;
+  --surface-light: #F7F5F2;
+  --surface-white: #FFFFFF;
+
+  --slate-text: #27242A;
+  --slate-muted: #64606A;
+  --slate-border: #E8E4DF;
+
+  --trust-emerald: #059669;
+  --trust-emerald-soft: #ECFDF5;
+
+  --warning-amber: #D97706;
+  --warning-amber-soft: #FFFBEB;
+
+  --ai-blue: #2563EB;
+  --ai-blue-soft: #EFF6FF;
+
+  /* Partner App Outdoor High-Contrast Dark Surfaces */
+  --partner-bg: #111827;
+  --partner-card: #1F2937;
+  --partner-border: #374151;
+
+  /* Motion & Elevation */
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --shadow-warm-card: 0 12px 32px -12px rgba(28, 12, 16, 0.10), 0 2px 6px rgba(28, 12, 16, 0.04);
+  --shadow-warm-hover: 0 22px 44px -14px rgba(28, 12, 16, 0.16), 0 4px 12px rgba(28, 12, 16, 0.06);
+
+  /* Prestige UI / shadcn Semantic Tokens */
+  --background: #FAF8F5;
+  --foreground: #121011;
+  --primary: #121011;
+  --primary-foreground: #FFFFFF;
+  --secondary: #F2EFEA;
+  --secondary-foreground: #121011;
+  --accent: #F2EFEA;
+  --accent-foreground: #121011;
+  --destructive: #BE1E36;
+  --muted: #F2EFEA;
+  --muted-foreground: #64606A;
+  --border: #E8E4DF;
+  --input: #E8E4DF;
+  --ring: #BE1E36;
 }
 
 @theme inline {
+  --color-crimson: var(--brand-crimson);
+  --color-crimson-hover: var(--brand-crimson-hover);
+  --color-crimson-soft: var(--brand-crimson-soft);
+
+  --color-ink: var(--brand-ink);
+
+  --color-slate-body: var(--slate-text);
+  --color-slate-muted: var(--slate-muted);
+  --color-slate-border: var(--slate-border);
+  --color-surface-light: var(--surface-light);
+  --color-surface-warm: var(--surface-warm);
+
+  --color-trust: var(--trust-emerald);
+  --color-trust-soft: var(--trust-emerald-soft);
+
+  --color-amber-warn: var(--warning-amber);
+  --color-amber-soft: var(--warning-amber-soft);
+
+  --color-ai: var(--ai-blue);
+  --color-ai-soft: var(--ai-blue-soft);
+
+  --color-partner-bg: var(--partner-bg);
+  --color-partner-card: var(--partner-card);
+  --color-partner-border: var(--partner-border);
+
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-heading: var(--font-bricolage), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  /* Prestige UI / shadcn Semantic Theme Mappings & Keyframe Utilities */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --animate-shine-sweep: shine-sweep 0.85s ease-in-out;
+  --animate-marquee: marquee 30s linear infinite;
+  --animate-shiny-text: shiny-text 3.6s ease-in-out infinite;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    background-color: var(--surface-warm);
+    color: var(--slate-text);
+    font-family: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--surface-warm);
+    color: var(--slate-text);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-bricolage), ui-sans-serif, system-ui, -apple-system, sans-serif;
+    letter-spacing: -0.025em;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Tactile Architectural Grid & Warm Hero Mesh */
+.bg-expo-grid {
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(15, 17, 21, 0.055) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+
+.bg-kaamigo-hero {
+  background-color: #1A090F;
+  background-image:
+    radial-gradient(ellipse 68% 72% at 88% -8%, rgba(225, 29, 72, 0.42) 0%, transparent 62%),
+    radial-gradient(ellipse 56% 60% at 8% 105%, rgba(245, 158, 11, 0.22) 0%, transparent 60%),
+    radial-gradient(ellipse 46% 52% at 48% 30%, rgba(190, 30, 54, 0.34) 0%, transparent 70%),
+    linear-gradient(155deg, #1E0A11 0%, #3F0F1D 52%, #6E1428 100%);
+}
+
+.tabular-nums-strict {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.75;
+  }
+
+  70% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+.animate-pulse-ring {
+  animation: pulse-ring 2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+}
+
+@keyframes ai-scan-sweep {
+  0% {
+    top: 4%;
+    opacity: 0.35;
+  }
+
+  50% {
+    top: 88%;
+    opacity: 1;
+  }
+
+  100% {
+    top: 4%;
+    opacity: 0.35;
+  }
+}
+
+.animate-ai-scan {
+  animation: ai-scan-sweep 1.25s ease-in-out infinite;
+}
+
+@keyframes slide-up-fade {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-slide-up-fade {
+  animation: slide-up-fade 280ms var(--ease-expo) both;
+}
+
+@keyframes uber-indeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+.animate-uber-progress {
+  animation: uber-indeterminate 1.45s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes shine-sweep {
+  0% {
+    transform: translateX(-120%) skewX(-16deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-16deg);
+  }
+}
+
+@keyframes marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes shiny-text {
+  0%,
+  90%,
+  100% {
+    background-position: calc(-100% - var(--shiny-width)) 0;
+  }
+  30%,
+  60% {
+    background-position: calc(100% + var(--shiny-width)) 0;
+  }
+}
+
+/* Apple Liquid Glass Surfaces (High-Contrast Light + Dark) */
+@layer components {
+  .apple-glass {
+    background: linear-gradient(
+      160deg,
+      rgba(255, 255, 255, 0.90) 0%,
+      rgba(250, 248, 245, 0.84) 100%
+    );
+    backdrop-filter: blur(26px) saturate(190%);
+    -webkit-backdrop-filter: blur(26px) saturate(190%);
+    border: 1px solid rgba(18, 16, 17, 0.08);
+    box-shadow:
+      0 22px 54px -12px rgba(18, 16, 17, 0.18),
+      0 4px 14px -2px rgba(18, 16, 17, 0.06),
+      inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  }
+
+  .apple-glass-pill {
+    background: linear-gradient(
+      165deg,
+      rgba(255, 255, 255, 0.92) 0%,
+      rgba(250, 248, 245, 0.84) 100%
+    );
+    backdrop-filter: blur(22px) saturate(185%);
+    -webkit-backdrop-filter: blur(22px) saturate(185%);
+    border: 1px solid rgba(18, 16, 17, 0.09);
+    box-shadow:
+      0 10px 28px -8px rgba(18, 16, 17, 0.16),
+      0 2px 6px rgba(18, 16, 17, 0.05),
+      inset 0 1px 0 rgba(255, 255, 255, 0.98);
+  }
+
+  .apple-glass-dark {
+    background: linear-gradient(
+      160deg,
+      rgba(15, 23, 42, 0.84) 0%,
+      rgba(11, 15, 25, 0.90) 100%
+    );
+    backdrop-filter: blur(26px) saturate(185%);
+    -webkit-backdrop-filter: blur(26px) saturate(185%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow:
+      0 20px 52px -10px rgba(0, 0, 0, 0.60),
+      inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  }
+
+  .warm-card {
+    background: #FFFFFF;
+    border: 1px solid rgba(18, 16, 17, 0.07);
+    box-shadow: var(--shadow-warm-card);
+    transition: box-shadow 220ms var(--ease-expo), border-color 220ms var(--ease-expo), transform 220ms var(--ease-expo);
+  }
+
+  .warm-card:hover {
+    border-color: rgba(18, 16, 17, 0.16);
+    box-shadow: var(--shadow-warm-hover);
+  }
+}
+
+/* Free OpenStreetMap Tile Color Grading — Clean Uber / Apple Maps Aesthetic */
+.kaamigo-map-light .leaflet-container {
+  background: #ECEAE6 !important;
+}
+
+.kaamigo-map-light .leaflet-tile-pane {
+  filter: saturate(0.52) contrast(0.96) brightness(1.02);
+}
+
+.kaamigo-map-light .leaflet-control-attribution {
+  background: rgba(255, 255, 255, 0.80) !important;
+  color: #52525B !important;
+  backdrop-filter: blur(8px);
+  border-radius: 10px 0 0 0;
+  padding: 2px 8px !important;
+  font-size: 9px !important;
+}
+
+.kaamigo-map-light .leaflet-control-attribution a {
+  color: #121011 !important;
+}
+
+/* Dark Navigation Map Tile Grading for Partner Cockpit */
+.kaamigo-map-dark .leaflet-container {
+  background: #0B0F19 !important;
+}
+
+.kaamigo-map-dark .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(0.84) contrast(0.96) saturate(0.48);
+}
+
+/* Hide Scrollbar cleanly inside floating Liquid Glass stacks */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }

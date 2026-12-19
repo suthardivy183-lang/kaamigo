@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Kaamigo — Hyperlocal Home-Repair PWA (Adajan, Surat)
 
-## Getting Started
+**Kaamigo** is a mobile-first hyperlocal home-repair web application engineered for Tier 2 & Tier 3 Indian cities (demo micro-zone: **Adajan, Surat, Gujarat — `21.1959, 72.7933`**).
 
-First, run the development server:
+Built for live **Tech Expo 2027** multi-device demonstrations with zero login walls:
+- **Customer App (`/customer`)** — Visual issue photo capture + Gemini 2.5 Flash AI Photo Helper, 1–3 km Leaflet neighborhood map, Ghost-Availability Auto-Off shortlist, Start-OTP live tracker, receipt-backed honest digital bills, and 15-Day Free Rework Warranty Shield.
+- **Technician Partner App (`/partner`)** — High-contrast outdoor Dark UI logged in as **Ramesh Patel** (`Electrical`), 2-hour/30-second self-expiring check-in timer, prepaid wallet ledger (`₹30` flat Start-OTP fee · `0%` commission on labor & parts), live incoming pings, and parts receipt billing.
+- **Tech Expo Command Center (`/admin`)** — Widescreen booth dashboard with live unit economics (`₹50/job` split into `₹30 Pro + ₹20 Customer`), 2h vs 30s Demo Speed switch, `Trigger Ghost Expiry Now (00:05)`, `Reset Entire Demo`, live technician trust ranking, wallet/invoice feeds, and a scannable Judge Quick-Join QR code for `/customer`.
+
+---
+
+## Quick Start (Local Multi-Tab Demo)
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`. Even without configuring any environment variables, Kaamigo runs immediately with:
+- **`localStorage` + `BroadcastChannel` real-time multi-tab sync** across `/customer`, `/partner`, and `/admin`
+- **Zero-failure AI Photo Helper fallback** with realistic 1.2s scanning and 3 one-tap Expo sample photos
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Environment Variables
 
-## Learn More
+Copy `.env.local.example` to `.env.local` (or set in Vercel Project Settings):
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+# Required for real multi-device sync across two phones + one laptop
+NEXT_PUBLIC_SUPABASE_URL=https://your-project-id.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+# Optional: Enables live Gemini 2.5 Flash multimodal photo diagnosis in /api/analyze-photo
+# (Falls back seamlessly to deterministic Expo presets if omitted or offline)
+GEMINI_API_KEY=your-gemini-api-key
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+> **Supabase Setup (1 Minute):** Paste [supabase/schema.sql](./supabase/schema.sql) into the Supabase SQL Editor and click **Run**. This creates `technicians`, `bookings`, `wallet_transactions`, and `demo_settings`, enables Supabase Realtime publications, and seeds all 7 Adajan, Surat technicians.
 
-## Deploy on Vercel
+---
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 3-Step Vercel Deployment (2 Phones + 1 Laptop Booth Setup)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. **Push & Import to Vercel**
+   Push this repository to GitHub/GitLab/Bitbucket, open [vercel.com/new](https://vercel.com/new), and import the `kaamigo` project (Next.js App Router is auto-detected).
+
+2. **Add Environment Variables**
+   In **Project Settings → Environment Variables**, add:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `GEMINI_API_KEY` *(optional)*
+   Then run [supabase/schema.sql](./supabase/schema.sql) once in your Supabase project so all 3 devices share live Postgres Realtime state.
+
+3. **Deploy & Launch at the Tech Expo Booth**
+   Click **Deploy** to get your live HTTPS URL (e.g., `https://kaamigo.vercel.app`):
+   - **Booth Laptop:** Open `/admin` — displays live revenue, fleet ranking, 1-click Reset, and the auto-generated **Judge Quick-Join QR Code** pointing to `/customer`.
+   - **Partner Phone (Ramesh Patel):** Open `/partner` and tap **Add to Home Screen** (`manifest.json` standalone PWA).
+   - **Customer Phone (or Any Judge's Phone):** Scan the `/admin` QR code to open `/customer` live!

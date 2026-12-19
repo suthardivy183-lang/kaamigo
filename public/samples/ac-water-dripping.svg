@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" fill="none">
+  <defs>
+    <linearGradient id="roomWall" x1="0" y1="0" x2="0" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EFF6FF"/>
+      <stop offset="100%" stop-color="#DBEAFE"/>
+    </linearGradient>
+    <linearGradient id="acBody" x1="80" y1="70" x2="560" y2="230" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E2E8F0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Bedroom Painted Wall -->
+  <rect width="640" height="420" fill="url(#roomWall)"/>
+
+  <!-- Damp Wall Stain Below Right Corner -->
+  <path d="M448 214 C472 214, 496 290, 488 420 H428 C422 302, 434 214, 448 214 Z" fill="#93C5FD" fill-opacity="0.45"/>
+
+  <!-- Split AC Indoor Unit Shadow & Chassis -->
+  <rect x="78" y="84" width="492" height="142" rx="24" fill="#1E293B" fill-opacity="0.14"/>
+  <rect x="74" y="76" width="492" height="138" rx="22" fill="url(#acBody)" stroke="#CBD5E1" stroke-width="2.5"/>
+
+  <!-- Front Panel Seam & LED Display -->
+  <path d="M90 156 H550" stroke="#CBD5E1" stroke-width="2"/>
+  <rect x="462" y="106" width="66" height="28" rx="8" fill="#0F172A"/>
+  <text x="476" y="125" fill="#34D399" font-family="monospace" font-size="16" font-weight="700">24°C</text>
+  <circle cx="446" cy="120" r="4.5" fill="#EF4444"/>
+
+  <!-- Air Outlet Louver Slot -->
+  <rect x="102" y="172" width="436" height="28" rx="8" fill="#334155"/>
+  <rect x="112" y="183" width="416" height="7" rx="3.5" fill="#94A3B8"/>
+
+  <!-- Overflowing Condensation Seam & Dripping Water Streams -->
+  <ellipse cx="458" cy="212" rx="42" ry="8" fill="#0284C7" fill-opacity="0.55"/>
+
+  <path d="M442 214 V332" stroke="#38BDF8" stroke-width="3" stroke-dasharray="10 14" stroke-linecap="round"/>
+  <path d="M472 214 V376" stroke="#0284C7" stroke-width="3" stroke-dasharray="8 16" stroke-linecap="round"/>
+
+  <!-- Falling Water Drops -->
+  <path d="M458 242 C458 242, 449 257, 449 263 C449 268, 453 272, 458 272 C463 272, 467 268, 467 263 C467 257, 458 242, 458 242 Z" fill="#0284C7"/>
+  <path d="M434 294 C434 294, 426 307, 426 312 C426 317, 429 320, 434 320 C439 320, 442 317, 442 312 C442 307, 434 294, 434 294 Z" fill="#0EA5E9"/>
+  <path d="M462 336 C462 336, 453 351, 453 357 C453 362, 457 366, 462 366 C467 366, 471 362, 471 357 C471 351, 462 336, 462 336 Z" fill="#0284C7"/>
+
+  <!-- Floor Splash Ripple -->
+  <ellipse cx="456" cy="396" rx="66" ry="11" fill="#0284C7" fill-opacity="0.38"/>
+  <ellipse cx="456" cy="396" rx="38" ry="6" fill="#38BDF8" fill-opacity="0.72"/>
+
+  <!-- Label Tag -->
+  <rect x="24" y="24" width="194" height="34" rx="17" fill="#0F1115" fill-opacity="0.82"/>
+  <circle cx="44" cy="41" r="5" fill="#34D399"/>
+  <text x="58" y="46" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Split AC Indoor Drip</text>
+</svg>

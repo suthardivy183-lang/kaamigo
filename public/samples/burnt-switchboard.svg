@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" fill="none">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="640" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F5EFE6"/>
+      <stop offset="100%" stop-color="#E5DDD0"/>
+    </linearGradient>
+    <radialGradient id="scorch" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#111827" stop-opacity="0.92"/>
+      <stop offset="48%" stop-color="#451A03" stop-opacity="0.62"/>
+      <stop offset="78%" stop-color="#78350F" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#78350F" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="plate" x1="120" y1="80" x2="520" y2="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E2E8F0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Plaster Wall Background -->
+  <rect width="640" height="420" fill="url(#wall)"/>
+  <circle cx="410" cy="185" r="145" fill="url(#scorch)"/>
+
+  <!-- Outer Modular Frame Shadow & Plate -->
+  <rect x="114" y="88" width="416" height="254" rx="22" fill="#0F172A" fill-opacity="0.14"/>
+  <rect x="110" y="82" width="416" height="254" rx="20" fill="url(#plate)" stroke="#CBD5E1" stroke-width="3"/>
+  <rect x="132" y="104" width="372" height="210" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+
+  <!-- Left 5-Pin Indian Socket -->
+  <rect x="152" y="124" width="144" height="170" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+  <circle cx="224" cy="162" r="10" fill="#334155"/>
+  <circle cx="192" cy="212" r="7.5" fill="#334155"/>
+  <circle cx="256" cy="212" r="7.5" fill="#334155"/>
+  <circle cx="202" cy="248" r="6" fill="#64748B"/>
+  <circle cx="246" cy="248" r="6" fill="#64748B"/>
+
+  <!-- Middle Healthy 6A Switch -->
+  <rect x="316" y="124" width="76" height="170" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+  <rect x="331" y="146" width="46" height="126" rx="6" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.5"/>
+  <rect x="347" y="158" width="14" height="4" rx="2" fill="#10B981"/>
+
+  <!-- Right Burnt 6A Modular Switch with Soot & Arc Marks -->
+  <ellipse cx="445" cy="205" rx="68" ry="88" fill="url(#scorch)"/>
+  <rect x="408" y="124" width="78" height="170" rx="10" fill="#E7E5E4" stroke="#57534E" stroke-width="2.5"/>
+  <rect x="423" y="146" width="48" height="126" rx="6" fill="#292524" stroke="#1C1917" stroke-width="2"/>
+
+  <!-- Melted Gap & Charred Crack -->
+  <path d="M425 196 C438 189, 456 204, 469 194 L469 218 C454 226, 439 214, 425 220 Z" fill="#090D16"/>
+  <path d="M446 135 L438 166 L452 173 L441 206" stroke="#F59E0B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="447" cy="203" r="10" fill="#EF4444" fill-opacity="0.55"/>
+  <circle cx="447" cy="203" r="4.5" fill="#FDE047"/>
+
+  <!-- Smoke Wisps -->
+  <path d="M446 112 C436 90, 458 72, 448 48" stroke="#475569" stroke-opacity="0.45" stroke-width="6" stroke-linecap="round"/>
+  <path d="M466 118 C460 98, 478 82, 470 60" stroke="#64748B" stroke-opacity="0.32" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- Label Tag -->
+  <rect x="24" y="24" width="186" height="34" rx="17" fill="#0F1115" fill-opacity="0.82"/>
+  <circle cx="44" cy="41" r="5" fill="#F59E0B"/>
+  <text x="58" y="46" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="13" font-weight="700">6A Switchboard Fault</text>
+</svg>
