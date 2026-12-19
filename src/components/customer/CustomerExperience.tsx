@@ -13,6 +13,7 @@ import {
   type ExpoSamplePhoto,
 } from "@/data/expo-samples";
 import { useKaamigoStore } from "@/lib/store";
+import { useAuth } from "@/lib/auth-context";
 import { formatINR } from "@/lib/format";
 import {
   fileToCompressedDataUrl,
@@ -68,6 +69,7 @@ function sleep(ms: number): Promise<void> {
 }
 
 export function CustomerExperience() {
+  const { user } = useAuth();
   const {
     technicians,
     bookings,
@@ -350,7 +352,7 @@ export function CustomerExperience() {
 
     const newBooking: Booking = {
       id: bookingId,
-      customer_name: "Priya Sharma",
+      customer_name: user?.name ?? "Priya Sharma",
       customer_address:
         serviceAddress.trim() || "B-402, Green City, Adajan, Surat",
       customer_lat: ADAJAN_CENTER.lat,
@@ -411,6 +413,7 @@ export function CustomerExperience() {
     isSubmittingBooking,
     selectedPro,
     serviceAddress,
+    user?.name,
   ]);
 
   const handleCancelBeforeOtp = useCallback(

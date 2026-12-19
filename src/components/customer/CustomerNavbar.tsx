@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Check, ChevronDown, MapPin } from "lucide-react";
 import { TubelightNav } from "@/components/ui/tubelight-navbar";
+import { UserAccountMenu } from "@/components/auth/UserAccountMenu";
 
 interface CustomerNavbarProps {
   activeSection: "book" | "bookings";
@@ -122,15 +123,10 @@ export function CustomerNavbar({
             <ArrowUpRight className="h-3.5 w-3.5 text-[#52525B]" />
           </Link>
 
-          <button
-            type="button"
-            onClick={onOpenBookings}
-            title="Priya Sharma"
-            aria-label="Account and bookings"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#09090B] font-heading text-xs font-extrabold text-white shadow-md transition hover:bg-[#27272A] active:scale-95"
-          >
-            P
-          </button>
+          <UserAccountMenu
+            variant="light"
+            onOpenBookings={onOpenBookings}
+          />
         </div>
       </div>
     </header>

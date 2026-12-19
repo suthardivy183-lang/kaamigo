@@ -23,6 +23,7 @@ import {
 import { TextReveal } from "@/components/prestigeui/text-reveal";
 import { FileUploadDropzone } from "@/components/ui/file-upload-dropzone";
 import { LiquidButton } from "@/components/ui/liquid-glass-button";
+import { UserAccountMenu } from "@/components/auth/UserAccountMenu";
 import type {
   AiPhotoAnalysis,
   BookingLane,
@@ -207,17 +208,23 @@ export function ProblemDetailsView({
             <span className="hidden sm:inline">Step 2 of 3</span>
           </div>
 
-          <button
-            type="button"
-            onClick={onOpenBookings}
-            className="relative inline-flex h-9 items-center gap-1.5 rounded-full border border-black/[0.08] bg-white px-3 text-xs font-semibold text-[#121011]"
-          >
-            <Receipt className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Bookings</span>
-            {(activeWarrantyCount > 0 || totalBookingsCount > 0) && (
-              <span className="h-2 w-2 rounded-full bg-[#059669]" />
-            )}
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onOpenBookings}
+              className="relative inline-flex h-9 items-center gap-1.5 rounded-full border border-black/[0.08] bg-white px-3 text-xs font-semibold text-[#121011]"
+            >
+              <Receipt className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Bookings</span>
+              {(activeWarrantyCount > 0 || totalBookingsCount > 0) && (
+                <span className="h-2 w-2 rounded-full bg-[#059669]" />
+              )}
+            </button>
+            <UserAccountMenu
+              variant="light"
+              onOpenBookings={onOpenBookings}
+            />
+          </div>
         </div>
       </header>
 

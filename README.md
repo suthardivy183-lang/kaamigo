@@ -27,7 +27,13 @@ Open `http://localhost:3000`. Even without configuring any environment variables
 Copy `.env.local.example` to `.env.local` (or set in Vercel Project Settings):
 
 ```bash
-# Required for real multi-device sync across two phones + one laptop
+# Google Sign Up & Login (Direct Google OAuth 2.0 + PKCE)
+GOOGLE_CLIENT_ID=your-google-client-id.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=your-google-client-secret
+AUTH_SECRET=replace-with-a-32-char-random-secret
+
+# Optional: Required for real multi-device sync across two phones + one laptop
+# (Also supports Supabase Google / Email Auth if preferred over direct Google OAuth)
 NEXT_PUBLIC_SUPABASE_URL=https://your-project-id.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
 
@@ -35,6 +41,13 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
 # (Falls back seamlessly to deterministic Expo presets if omitted or offline)
 GEMINI_API_KEY=your-gemini-api-key
 ```
+
+> **Google OAuth Setup (2 Minutes):**
+> 1. Open Google Cloud Console → **APIs & Services → Credentials → Create Credentials → OAuth client ID (Web application)**.
+> 2. Add Authorized Redirect URIs:
+>    - `http://localhost:3000/api/auth/google/callback`
+>    - `https://<your-vercel-domain>.vercel.app/api/auth/google/callback`
+> 3. Paste `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and a random `AUTH_SECRET` into `.env.local` (and Vercel Project Settings → Environment Variables).
 
 > **Supabase Setup (1 Minute):** Paste [supabase/schema.sql](./supabase/schema.sql) into the Supabase SQL Editor and click **Run**. This creates `technicians`, `bookings`, `wallet_transactions`, and `demo_settings`, enables Supabase Realtime publications, and seeds all 7 Adajan, Surat technicians.
 

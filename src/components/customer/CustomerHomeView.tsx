@@ -31,6 +31,8 @@ import { AnimatedShinyText } from "@/components/ui/animated-shiny-text";
 import { SpotlightCard } from "@/components/ui/spotlight-card";
 import { LiquidButton } from "@/components/ui/liquid-glass-button";
 import { PricingInteraction } from "@/components/ui/pricing-interaction";
+import { UserAccountMenu } from "@/components/auth/UserAccountMenu";
+import { useAuth } from "@/lib/auth-context";
 import type { BookingLane, Technician, Trade } from "@/types/kaamigo";
 
 const NEIGHBOR_REVIEWS = [
@@ -377,9 +379,14 @@ export function CustomerHomeView({
   onSelectService,
   onOpenBookings,
 }: CustomerHomeViewProps) {
+  const { user, openAuthModal } = useAuth();
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [isEditingAddress, setIsEditingAddress] = useState(false);
+
+  const heroGreeting = user
+    ? `Hi ${user.firstName}, what can we fix today?`
+    : "Hi there, what can we fix today?";
 
   const debouncedQuery = useDebounce(searchQuery, 120);
   const rotatingHint = useRotatingPlaceholder(
@@ -558,16 +565,10 @@ export function CustomerHomeView({
                 </LiquidButton>
               </Link>
 
-              <motion.button
-                type="button"
-                whileTap={{ scale: 0.92 }}
-                onClick={onOpenBookings}
-                title="Priya Sharma"
-                aria-label="Account and bookings"
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-white font-heading text-xs font-extrabold text-[#121011] shadow-md ring-2 ring-white/25"
-              >
-                P
-              </motion.button>
+              <UserAccountMenu
+                variant="hero"
+                onOpenBookings={onOpenBookings}
+              />
             </div>
           </div>
 
@@ -620,8 +621,9 @@ export function CustomerHomeView({
             {/* Editorial Warm Greeting (Prestige UI TextReveal + RotatingWords) */}
             <div className="mt-3">
               <TextReveal
+                key={heroGreeting}
                 as="h1"
-                text="Hi Priya, what can we fix today?"
+                text={heroGreeting}
                 className="font-heading text-[28px] leading-[1.1] font-extrabold tracking-tight text-white drop-shadow-xs sm:text-4xl lg:text-[42px]"
               />
               <p className="mt-2 text-xs text-rose-100/90 sm:text-sm">
@@ -1097,6 +1099,31 @@ export function CustomerHomeView({
           <Wrench className="h-5 w-5" />
           <span className="text-[10px] font-semibold">Partner</span>
         </Link>
+
+        <button
+          type="button"
+          onClick={() => (user ? onOpenBookings() : openAuthModal("login"))}
+          className="flex flex-col items-center gap-0.5 text-[#64606A] hover:text-[#121011]"
+        >
+          {user?.avatarUrl ? (
+            <span className="relative h-5 w-5 overflow-hidden rounded-full ring-1 ring-black/15">
+              <Image
+                src={user.avatarUrl}
+                alt={user.name}
+                fill
+                sizes="20px"
+                className="object-cover"
+              />
+            </span>
+          ) : (
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#121011] text-[10px] font-extrabold text-white">
+              {user ? user.firstName[0]?.toUpperCase() : "G"}
+            </span>
+          )}
+          <span className="text-[10px] font-semibold">
+            {user ? user.firstName : "Sign in"}
+          </span>
+        </button>
       </nav>
     </div>
   );
