@@ -113,17 +113,27 @@ export function PricingInteraction({
       <div className="relative grid grid-cols-2 rounded-full bg-[#F2EFEA] p-1">
         {(
           [
-            { id: "URGENT", label: "Urgent Now", icon: Zap },
-            { id: "SCHEDULED", label: "Book Later · Save ₹20", icon: Calendar },
+            {
+              id: "URGENT",
+              label: "Urgent Now",
+              shortLabel: "Urgent Now",
+              icon: Zap,
+            },
+            {
+              id: "SCHEDULED",
+              label: "Book Later · Save ₹20",
+              shortLabel: "Later · -₹20",
+              icon: Calendar,
+            },
           ] as const
-        ).map(({ id, label, icon: Icon }) => {
+        ).map(({ id, label, shortLabel, icon: Icon }) => {
           const isActive = lane === id;
           return (
             <button
               key={id}
               type="button"
               onClick={() => setLane(id)}
-              className={`relative z-10 flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-full px-2 text-xs font-semibold transition-colors ${
+              className={`relative z-10 flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-full px-2 text-xs font-semibold transition-colors sm:h-9 ${
                 isActive ? "text-[#121011]" : "text-[#64606A] hover:text-[#121011]"
               }`}
             >
@@ -139,7 +149,8 @@ export function PricingInteraction({
                   id === "URGENT" && isActive ? "text-[#BE1E36]" : ""
                 }`}
               />
-              <span className="truncate">{label}</span>
+              <span className="truncate sm:hidden">{shortLabel}</span>
+              <span className="hidden truncate sm:inline">{label}</span>
             </button>
           );
         })}
@@ -170,7 +181,7 @@ export function PricingInteraction({
                   setSelectedTrade(tier.trade);
                 }
               }}
-              className="relative flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-black/[0.08] bg-[#FAF8F5]/65 px-4 py-3.5 transition-colors hover:bg-white"
+              className="relative flex cursor-pointer items-center justify-between gap-2.5 rounded-2xl border border-black/[0.08] bg-[#FAF8F5]/65 px-3 py-3 transition-colors hover:bg-white sm:gap-3 sm:px-4 sm:py-3.5"
             >
               {/* Signature 21st.dev Sliding Active Border Frame */}
               {isSelected && (
@@ -231,7 +242,7 @@ export function PricingInteraction({
       <LiquidButton
         size="xl"
         onClick={() => onBookTier(selectedTrade, lane)}
-        className="w-full bg-white/60 font-heading text-sm font-bold text-[#121011]"
+        className="h-12 w-full bg-white/60 px-4 font-heading text-xs font-bold text-[#121011] sm:text-sm"
       >
         <span>
           {lane === "URGENT" ? "Continue with" : "Schedule"}{" "}

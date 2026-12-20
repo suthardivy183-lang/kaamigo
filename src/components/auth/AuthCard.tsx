@@ -304,7 +304,7 @@ export function AuthCard({
                   placeholder="Full name"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  className="h-11 w-full rounded-xl border border-black/10 bg-[#FAF8F5] pr-3.5 pl-10 text-xs font-semibold text-[#121011] placeholder:text-[#64606A] focus:border-[#121011] focus:bg-white focus:outline-none"
+                  className="h-11 w-full rounded-xl border border-black/10 bg-[#FAF8F5] pr-3.5 pl-10 text-base font-semibold text-[#121011] placeholder:text-[#64606A] focus:border-[#121011] focus:bg-white focus:outline-none sm:text-xs"
                 />
               </div>
             )}
@@ -317,7 +317,7 @@ export function AuthCard({
                 placeholder="Email address"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="h-11 w-full rounded-xl border border-black/10 bg-[#FAF8F5] pr-3.5 pl-10 text-xs font-semibold text-[#121011] placeholder:text-[#64606A] focus:border-[#121011] focus:bg-white focus:outline-none"
+                className="h-11 w-full rounded-xl border border-black/10 bg-[#FAF8F5] pr-3.5 pl-10 text-base font-semibold text-[#121011] placeholder:text-[#64606A] focus:border-[#121011] focus:bg-white focus:outline-none sm:text-xs"
               />
             </div>
 
@@ -329,7 +329,7 @@ export function AuthCard({
                 placeholder={isSignup ? "Create a password (min 6 chars)" : "Password"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="h-11 w-full rounded-xl border border-black/10 bg-[#FAF8F5] pr-3.5 pl-10 text-xs font-semibold text-[#121011] placeholder:text-[#64606A] focus:border-[#121011] focus:bg-white focus:outline-none"
+                className="h-11 w-full rounded-xl border border-black/10 bg-[#FAF8F5] pr-3.5 pl-10 text-base font-semibold text-[#121011] placeholder:text-[#64606A] focus:border-[#121011] focus:bg-white focus:outline-none sm:text-xs"
               />
             </div>
 

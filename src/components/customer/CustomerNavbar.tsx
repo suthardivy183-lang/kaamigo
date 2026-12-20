@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Check, ChevronDown, MapPin } from "lucide-react";
+import { ArrowUpRight, Check, ChevronDown, MapPin, Receipt } from "lucide-react";
 import { TubelightNav } from "@/components/ui/tubelight-navbar";
 import { UserAccountMenu } from "@/components/auth/UserAccountMenu";
 
@@ -24,19 +24,19 @@ export function CustomerNavbar({
   const [isLocationOpen, setIsLocationOpen] = useState(false);
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-3 z-50 px-3 lg:px-4">
-      <div className="flex items-center justify-between gap-2.5">
+    <header className="pointer-events-none fixed inset-x-0 top-[max(0.75rem,env(safe-area-inset-top))] z-50 px-3 lg:px-4">
+      <div className="flex items-center justify-between gap-2">
         {/* Left: Floating Frosted Apple Glass Brand + Nav Capsule */}
-        <div className="apple-glass-pill pointer-events-auto flex h-12 items-center gap-1 rounded-full py-1.5 pr-2 pl-2 text-[#09090B]">
+        <div className="apple-glass-pill pointer-events-auto flex h-11 items-center gap-1 rounded-full py-1 pr-2 pl-1.5 text-[#09090B] sm:h-12 sm:py-1.5 sm:pl-2">
           <button
             type="button"
             onClick={onSelectBook}
-            className="flex items-center gap-2 rounded-full pr-2.5 pl-1 text-left focus:outline-none"
+            className="flex items-center gap-2 rounded-full pr-1.5 pl-0.5 text-left focus:outline-none sm:pr-2.5 sm:pl-1"
           >
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#BE1E36] font-heading text-xs font-black tracking-tighter text-white shadow-xs">
               K
             </span>
-            <span className="font-heading text-base font-extrabold tracking-tight text-[#09090B]">
+            <span className="hidden font-heading text-base font-extrabold tracking-tight text-[#09090B] min-[400px]:inline">
               Kaamigo
             </span>
           </button>
@@ -62,18 +62,17 @@ export function CustomerNavbar({
           </div>
         </div>
 
-        {/* Right: Floating Frosted Glass Capsules (Location + Partner + Avatar) */}
-        <div className="pointer-events-auto flex items-center gap-2">
+        {/* Right: Floating Frosted Glass Capsules (Location + Bookings + Partner + Avatar) */}
+        <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
           <div className="relative">
             <button
               type="button"
               onClick={() => setIsLocationOpen((prev) => !prev)}
-              className="apple-glass-pill flex h-11 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold text-[#09090B] transition hover:bg-white"
+              className="apple-glass-pill flex h-10 items-center gap-1 rounded-full px-2.5 text-xs font-semibold text-[#09090B] transition hover:bg-white sm:h-11 sm:gap-1.5 sm:px-3.5"
             >
               <MapPin className="h-3.5 w-3.5 shrink-0 text-[#BE1E36]" />
-              <span className="max-w-[104px] truncate sm:max-w-none">
-                Adajan, Surat
-              </span>
+              <span className="sm:hidden">Adajan</span>
+              <span className="hidden sm:inline">Adajan, Surat</span>
               <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[#52525B]" />
             </button>
 
@@ -105,11 +104,12 @@ export function CustomerNavbar({
           <button
             type="button"
             onClick={onOpenBookings}
-            className="apple-glass-pill relative flex h-11 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-[#09090B] sm:hidden"
+            aria-label="My Bookings and Warranties"
+            className="apple-glass-pill relative flex h-10 w-10 items-center justify-center rounded-full text-[#09090B] sm:hidden"
           >
-            <span>Bookings</span>
+            <Receipt className="h-4 w-4" />
             {(activeWarrantyCount > 0 || totalBookingsCount > 0) && (
-              <span className="inline-flex h-2 w-2 rounded-full bg-[#059669]" />
+              <span className="absolute top-1.5 right-1.5 inline-flex h-2 w-2 rounded-full bg-[#059669]" />
             )}
           </button>
 

@@ -47,7 +47,7 @@ export function PartnerFloatingTopBar({
   );
 
   return (
-    <div className="pointer-events-none absolute inset-x-3 top-3 z-30 flex items-center justify-between gap-1.5">
+    <div className="pointer-events-none absolute inset-x-3 top-[max(0.75rem,env(safe-area-inset-top))] z-30 flex items-center justify-between gap-1.5 sm:top-3">
       {/* Left: Frosted Glass Pill — Avatar + Ramesh Patel (★ 4.9) */}
       <div className="apple-glass-dark pointer-events-auto flex min-w-0 items-center gap-1.5 rounded-full py-1 pr-2.5 pl-1">
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#BE1E36] font-heading text-[10px] font-black text-white">

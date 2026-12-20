@@ -37,7 +37,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#BE1E36",
+  viewportFit: "cover",
+  themeColor: "#4E101B",
 };
 
 export default function RootLayout({
@@ -50,7 +51,7 @@ export default function RootLayout({
       lang="en"
       className={`${bricolage.variable} ${jakarta.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#FAF8F5] text-[#27242A]">
+      <body className="min-h-full flex flex-col overflow-x-clip bg-[#FAF8F5] text-[#27242A]">
         <AppProviders>
           <DemoRoleSwitcher />
           <div className="flex-1 flex flex-col">{children}</div>

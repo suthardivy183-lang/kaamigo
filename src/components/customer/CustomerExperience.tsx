@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
 import { toast } from "sonner";
-import { ArrowLeft, Calendar, Zap } from "lucide-react";
+import { ArrowLeft, Calendar, ChevronDown, ChevronUp, Zap } from "lucide-react";
 import { ADAJAN_CENTER } from "@/data/seed";
 import {
   buildSmartFallbackAnalysis,
@@ -92,6 +92,9 @@ export function CustomerExperience() {
   const [isBookingsOpen, setIsBookingsOpen] = useState(false);
   const [isSubmittingBooking, setIsSubmittingBooking] = useState(false);
   const [trackedBookingId, setTrackedBookingId] = useState<string | null>(null);
+  const [mobileSheetMode, setMobileSheetMode] = useState<
+    "auto" | "compact" | "expanded"
+  >("auto");
 
   const scanRequestIdRef = useRef(0);
   const lastFileNameRef = useRef<string>("");
@@ -466,6 +469,13 @@ export function CustomerExperience() {
     Boolean(customerDraft.issue_photo_url) &&
     customerDraft.ai_analysis?.is_home_repair_issue !== false;
 
+  const isMobileSheetExpanded =
+    mobileSheetMode === "expanded" ||
+    (mobileSheetMode === "auto" &&
+      step === "tracking" &&
+      (activeTrackedBooking?.status === "BILLED" ||
+        activeTrackedBooking?.status === "COMPLETED"));
+
   return (
     <>
       <AnimatePresence mode="wait">
@@ -563,7 +573,7 @@ export function CustomerExperience() {
                 onSelectTechnician={handleSelectPinOnMap}
               />
 
-              <div className="pointer-events-none absolute top-20 left-3 z-[450] lg:hidden">
+              <div className="pointer-events-none absolute top-[calc(4.5rem+env(safe-area-inset-top))] left-3 z-[450] lg:hidden">
                 <span className="apple-glass-pill inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-[#121011]">
                   <span className="h-2 w-2 rounded-full bg-[#059669]" />
                   {availableTradePros.length} nearby
@@ -571,17 +581,45 @@ export function CustomerExperience() {
               </div>
             </section>
 
-            {/* Spring-Animated Apple Liquid Glass Floating Panel / Mobile Bottom Sheet */}
+            {/* Spring-Animated Expandable Apple Liquid Glass Floating Panel / Mobile Bottom Sheet */}
             <motion.aside
               initial={{ opacity: 0, y: 26 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ type: "spring", stiffness: 320, damping: 28 }}
-              className="apple-glass absolute inset-x-0 bottom-0 z-20 flex h-[57dvh] flex-col overflow-hidden rounded-t-[30px] lg:inset-x-auto lg:top-20 lg:bottom-4 lg:left-4 lg:h-auto lg:w-[412px] lg:rounded-[28px]"
+              className={`apple-glass absolute inset-x-0 bottom-0 z-20 flex flex-col overflow-hidden rounded-t-[30px] transition-[height] duration-300 ease-out lg:inset-x-auto lg:top-20 lg:bottom-4 lg:left-4 lg:h-auto lg:w-[412px] lg:rounded-[28px] ${
+                isMobileSheetExpanded ? "h-[84dvh]" : "h-[57dvh]"
+              }`}
             >
-              {/* Mobile iOS Grabber Pill */}
-              <div className="flex shrink-0 justify-center pt-2.5 pb-1 lg:hidden">
-                <span className="h-1 w-10 rounded-full bg-black/20" />
-              </div>
+              {/* Interactive Mobile iOS Grabber Bar (Tap to Expand / Collapse Sheet) */}
+              <button
+                type="button"
+                onClick={() =>
+                  setMobileSheetMode(
+                    isMobileSheetExpanded ? "compact" : "expanded"
+                  )
+                }
+                aria-label={
+                  isMobileSheetExpanded
+                    ? "Collapse sheet to view map"
+                    : "Expand sheet for more space"
+                }
+                className="flex w-full shrink-0 flex-col items-center gap-1 pt-2.5 pb-1.5 lg:hidden"
+              >
+                <span className="h-1 w-11 rounded-full bg-black/22" />
+                <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#64606A]">
+                  {isMobileSheetExpanded ? (
+                    <>
+                      <ChevronDown className="h-3 w-3" />
+                      <span>Show map</span>
+                    </>
+                  ) : (
+                    <>
+                      <ChevronUp className="h-3 w-3" />
+                      <span>Expand</span>
+                    </>
+                  )}
+                </span>
+              </button>
 
               {/* Independently Scrollable Glass Body */}
               <main className="no-scrollbar flex-1 overflow-y-auto px-4 pt-2 pb-4 sm:px-5 lg:px-5 lg:py-4">
@@ -701,13 +739,13 @@ export function CustomerExperience() {
 
               {/* Clean Frosted Bottom CTA Dock (Step 3 — 21st.dev Liquid Glass Button) */}
               {isHydrated && step === "pros" && (
-                <div className="shrink-0 border-t border-black/[0.06] bg-white/75 px-4 py-3 backdrop-blur-xl sm:px-5">
+                <div className="shrink-0 border-t border-black/[0.06] bg-white/80 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl sm:px-5 lg:pb-3">
                   {selectedPro ? (
                     <LiquidButton
                       size="xl"
                       disabled={isSubmittingBooking || isAnalyzing}
                       onClick={() => void handleSendRequestToPro()}
-                      className="h-12 w-full bg-white/75 font-heading text-sm font-bold text-[#121011]"
+                      className="h-12 w-full bg-white/75 px-4 font-heading text-xs font-bold text-[#121011] sm:text-sm"
                     >
                       {isSubmittingBooking
                         ? `Sending request to ${selectedPro.name}…`

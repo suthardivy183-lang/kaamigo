@@ -178,7 +178,7 @@ export function LiveBookingTracker({
 
       {/* 2. Uber-Style 4-Digit Start PIN Bar */}
       {isPreOtp && (
-        <section className="flex items-center justify-between gap-3 rounded-xl bg-neutral-950 p-3.5 text-white shadow-md">
+        <section className="flex flex-col gap-3 rounded-2xl bg-neutral-950 p-3.5 text-white shadow-md min-[400px]:flex-row min-[400px]:items-center min-[400px]:justify-between">
           <div>
             <div className="font-heading text-xs font-bold tracking-tight text-white">
               Start Work PIN
@@ -188,20 +188,22 @@ export function LiveBookingTracker({
             </p>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5">
-            {booking.start_otp.split("").map((digit, i) => (
-              <span
-                key={`${digit}-${i}`}
-                className="flex h-10 w-8 items-center justify-center rounded-lg bg-white font-heading text-lg font-black text-[#09090B] tabular-nums-strict"
-              >
-                {digit}
-              </span>
-            ))}
+          <div className="flex shrink-0 items-center justify-between gap-1.5 min-[400px]:justify-end">
+            <div className="flex items-center gap-1.5">
+              {booking.start_otp.split("").map((digit, i) => (
+                <span
+                  key={`${digit}-${i}`}
+                  className="flex h-10 w-9 items-center justify-center rounded-lg bg-white font-heading text-lg font-black text-[#09090B] tabular-nums-strict min-[400px]:w-8"
+                >
+                  {digit}
+                </span>
+              ))}
+            </div>
             <CopyButton
               textToCopy={booking.start_otp}
               aria-label="Copy start work PIN"
               title="Copy PIN"
-              className="ml-0.5 h-10 w-9 rounded-lg border-white/15 bg-white/10 px-0 text-white hover:bg-white/20"
+              className="ml-0.5 h-10 w-10 rounded-lg border-white/15 bg-white/10 px-0 text-white hover:bg-white/20 min-[400px]:w-9"
             />
           </div>
         </section>

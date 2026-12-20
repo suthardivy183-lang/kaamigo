@@ -169,7 +169,7 @@ export function ProblemDetailsView({
   const isUrgent = lane === "URGENT";
 
   return (
-    <div className="min-h-[100dvh] bg-[#FAF8F5] pb-28 text-[#121011]">
+    <div className="min-h-[100dvh] bg-[#FAF8F5] pb-[calc(6.5rem+env(safe-area-inset-bottom))] text-[#121011]">
       <input
         ref={cameraInputRef}
         type="file"
@@ -187,19 +187,19 @@ export function ProblemDetailsView({
       />
 
       {/* Sticky Frosted Top Step Bar */}
-      <header className="apple-glass sticky top-0 z-40 border-x-0 border-t-0">
-        <div className="mx-auto flex h-15 max-w-2xl items-center justify-between gap-3 px-4 sm:px-6">
+      <header className="apple-glass sticky top-0 z-40 border-x-0 border-t-0 pt-[env(safe-area-inset-top)]">
+        <div className="mx-auto flex h-15 max-w-2xl items-center justify-between gap-2 px-3.5 sm:gap-3 sm:px-6">
           <LiquidButton
             size="sm"
             onClick={onBackHome}
-            className="h-9 bg-white/65 px-3.5 text-xs font-semibold text-[#121011]"
+            className="h-9 bg-white/65 px-3 text-xs font-semibold text-[#121011] sm:px-3.5"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Services</span>
           </LiquidButton>
 
           {/* Compact Progress Dots */}
-          <div className="flex items-center gap-2 text-xs font-semibold text-[#64606A]">
+          <div className="hidden items-center gap-2 text-xs font-semibold text-[#64606A] min-[420px]:flex">
             <span className="flex items-center gap-1">
               <span className="h-1.5 w-1.5 rounded-full bg-[#059669]" />
               <span className="h-1.5 w-5 rounded-full bg-[#121011]" />
@@ -256,7 +256,7 @@ export function ProblemDetailsView({
                   role="radio"
                   aria-checked={active}
                   onClick={() => onSelectTrade(trade)}
-                  className={`relative flex items-center justify-center gap-2 rounded-xl px-2.5 py-2 text-xs font-bold transition ${
+                  className={`relative flex items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-[11px] font-bold transition sm:gap-2 sm:px-2.5 sm:py-2 sm:text-xs ${
                     active ? "text-white" : "text-[#121011] hover:bg-black/[0.03]"
                   }`}
                 >
@@ -495,7 +495,7 @@ export function ProblemDetailsView({
             value={note}
             onChange={(e) => onChangeNote(e.target.value)}
             placeholder={`Tell your ${selectedTrade.toLowerCase()} pro what happened (e.g., bedroom switch sparked and stopped working)…`}
-            className="mt-3 w-full resize-none rounded-2xl border border-black/[0.08] bg-[#FAF8F5] p-3.5 text-sm text-[#121011] placeholder:text-[#64606A] focus:border-[#121011]/40 focus:bg-white focus:ring-2 focus:ring-[#121011]/10 focus:outline-none"
+            className="mt-3 w-full resize-none rounded-2xl border border-black/[0.08] bg-[#FAF8F5] p-3.5 text-base text-[#121011] placeholder:text-[#64606A] focus:border-[#121011]/40 focus:bg-white focus:ring-2 focus:ring-[#121011]/10 focus:outline-none sm:text-sm"
           />
 
           <div className="mt-3 flex flex-wrap gap-1.5">
@@ -534,7 +534,7 @@ export function ProblemDetailsView({
               value={serviceAddress}
               onChange={(e) => onChangeAddress(e.target.value)}
               placeholder="Enter service address"
-              className="h-full min-w-0 flex-1 bg-transparent text-xs font-semibold text-[#121011] placeholder:text-[#64606A] focus:outline-none"
+              className="h-full min-w-0 flex-1 bg-transparent text-base font-semibold text-[#121011] placeholder:text-[#64606A] focus:outline-none sm:text-xs"
             />
           </div>
 
@@ -617,7 +617,7 @@ export function ProblemDetailsView({
       </main>
 
       {/* Fixed Frosted Bottom Action Dock (21st.dev Liquid Glass Button) */}
-      <div className="apple-glass fixed inset-x-0 bottom-0 z-30 border-x-0 border-b-0 px-4 py-3.5">
+      <div className="apple-glass fixed inset-x-0 bottom-0 z-30 border-x-0 border-b-0 px-4 pt-3 pb-[max(0.875rem,env(safe-area-inset-bottom))]">
         <div className="mx-auto max-w-2xl">
           <LiquidButton
             size="xl"

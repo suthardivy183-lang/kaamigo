@@ -56,8 +56,13 @@ export function MyBookingsSheet({
             exit={{ opacity: 0, y: 36, scale: 0.97 }}
             transition={{ type: "spring", stiffness: 360, damping: 30 }}
             onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-t-[30px] bg-white shadow-2xl sm:rounded-[30px]"
+            className="flex max-h-[88dvh] w-full max-w-md flex-col overflow-hidden rounded-t-[30px] bg-white shadow-2xl sm:rounded-[30px]"
           >
+        {/* Mobile Sheet Grabber */}
+        <div className="flex justify-center pt-2.5 sm:hidden">
+          <span className="h-1 w-10 rounded-full bg-black/15" />
+        </div>
+
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[#E5E7EB] px-4 py-3.5">
           <div className="flex items-center gap-2.5">
@@ -89,7 +94,7 @@ export function MyBookingsSheet({
         </div>
 
         {/* Bookings & Permanent Digital Invoices List */}
-        <div className="flex-1 space-y-3 overflow-y-auto bg-[#F8FAFC] p-4">
+        <div className="flex-1 space-y-3 overflow-y-auto bg-[#F8FAFC] p-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-4">
           {bookings.length === 0 ? (
             <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5 text-center">
               <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-[#ECFDF5] text-[#059669]">

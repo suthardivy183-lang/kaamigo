@@ -240,7 +240,7 @@ const PrimaryServiceCard = React.memo(function PrimaryServiceCard({
       }}
       whileHover={{ y: -4 }}
       whileTap={{ scale: 0.985 }}
-      className="warm-card group relative flex cursor-pointer flex-col overflow-hidden rounded-[28px] text-left transition-all duration-300 hover:border-[#121011]/25"
+      className="warm-card group relative flex cursor-pointer flex-col overflow-hidden rounded-[22px] text-left transition-all duration-300 hover:border-[#121011]/25 sm:rounded-[28px]"
     >
       {/* Clean Executive Top Accent Hairline (Expands Smoothly on Hover) */}
       <span
@@ -249,14 +249,14 @@ const PrimaryServiceCard = React.memo(function PrimaryServiceCard({
       />
       {/* Tactile 3D Studio Render Header */}
       <div
-        className={`relative flex h-36 w-full items-center justify-center overflow-hidden ${service.artBg} px-4 pt-3`}
+        className={`relative flex h-24 w-full items-center justify-center overflow-hidden ${service.artBg} px-2 pt-2 sm:h-36 sm:px-4 sm:pt-3`}
       >
-        <div className="relative h-28 w-28 transition-transform duration-300 ease-out group-hover:-translate-y-1 group-hover:scale-105">
+        <div className="relative h-18 w-18 transition-transform duration-300 ease-out group-hover:-translate-y-1 group-hover:scale-105 sm:h-28 sm:w-28">
           <Image
             src={service.iconSrc}
             alt={service.title}
             fill
-            sizes="128px"
+            sizes="(max-width: 640px) 76px, 128px"
             priority
             className="object-contain"
           />
@@ -264,7 +264,7 @@ const PrimaryServiceCard = React.memo(function PrimaryServiceCard({
 
         {/* Live Availability Pill Floating Over Art */}
         <span
-          className={`absolute top-3 right-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold shadow-xs backdrop-blur-md ${
+          className={`absolute top-1.5 right-1.5 inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[9px] font-bold shadow-xs backdrop-blur-md sm:top-3 sm:right-3 sm:gap-1.5 sm:px-2.5 sm:py-1 sm:text-[11px] ${
             freeCount > 0
               ? "bg-white/92 text-[#059669]"
               : "bg-white/85 text-[#64606A]"
@@ -275,30 +275,40 @@ const PrimaryServiceCard = React.memo(function PrimaryServiceCard({
               freeCount > 0 ? "animate-pulse bg-[#059669]" : "bg-neutral-400"
             }`}
           />
-          {freeCount > 0 ? `${freeCount} free now` : "Schedule"}
+          <span className="sm:hidden">
+            {freeCount > 0 ? `${freeCount} free` : "Slot"}
+          </span>
+          <span className="hidden sm:inline">
+            {freeCount > 0 ? `${freeCount} free now` : "Schedule"}
+          </span>
         </span>
       </div>
 
       {/* Crisp Copy & Upfront Starting Price */}
-      <div className="flex flex-1 flex-col justify-between p-4.5">
+      <div className="flex flex-1 flex-col justify-between p-2.5 sm:p-4.5">
         <div>
-          <h3 className="font-heading text-lg font-extrabold tracking-tight text-[#121011]">
+          <h3 className="font-heading text-[13px] leading-tight font-extrabold tracking-tight text-[#121011] sm:text-lg">
             {service.title}
           </h3>
-          <p className="mt-0.5 text-xs text-[#64606A]">{service.subtitle}</p>
+          <p className="mt-0.5 hidden text-xs text-[#64606A] sm:block">
+            {service.subtitle}
+          </p>
         </div>
 
-        <div className="mt-4 flex items-center justify-between border-t border-black/[0.06] pt-3">
+        <div className="mt-2 flex items-center justify-between border-t border-black/[0.06] pt-2 sm:mt-4 sm:pt-3">
           <div>
-            <span className="text-[10px] font-semibold tracking-wide text-[#64606A] uppercase">
+            <span className="hidden text-[10px] font-semibold tracking-wide text-[#64606A] uppercase sm:inline">
               Starts at
             </span>
-            <div className="font-heading text-base leading-tight font-extrabold text-[#121011] tabular-nums-strict">
+            <div className="font-heading text-sm leading-tight font-extrabold text-[#121011] tabular-nums-strict sm:text-base">
               {service.price}
+              <span className="ml-0.5 font-sans text-[10px] font-medium text-[#64606A] sm:hidden">
+                /visit
+              </span>
             </div>
           </div>
 
-          <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#F7F5F2] text-[#121011] transition group-hover:bg-[#121011] group-hover:text-white">
+          <span className="hidden h-9 w-9 items-center justify-center rounded-full bg-[#F7F5F2] text-[#121011] transition group-hover:bg-[#121011] group-hover:text-white sm:inline-flex">
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
           </span>
         </div>
@@ -449,7 +459,7 @@ export function CustomerHomeView({
   const societyTitle = serviceAddress.split(",")[1]?.trim() || "Green City";
 
   return (
-    <div className="min-h-[100dvh] bg-[#FAF8F5] pb-24 text-[#121011] lg:pb-14">
+    <div className="min-h-[100dvh] bg-[#FAF8F5] pb-[calc(5.75rem+env(safe-area-inset-bottom))] text-[#121011] sm:pb-14">
       {/* 1. EDITORIAL HERO BAND WITH LIVE KAAMIGO TECHNICIANS PHOTO */}
       <header className="bg-kaamigo-hero dark relative rounded-b-[32px] text-white shadow-[0_24px_60px_-18px_rgba(48,10,18,0.52)] sm:rounded-b-[38px]">
         {/* Desktop & Tablet Seamless Right-Anchored Hero Photo Layer */}
@@ -511,7 +521,7 @@ export function CustomerHomeView({
           </div>
         </div>
 
-        <div className="relative z-10 mx-auto max-w-6xl px-4 pt-4 pb-0 sm:px-6 md:min-h-[452px] md:pb-8 lg:min-h-[484px] lg:px-8 lg:pt-5 lg:pb-10">
+        <div className="relative z-10 mx-auto max-w-6xl px-4 pt-[max(0.875rem,env(safe-area-inset-top))] pb-0 sm:px-6 sm:pt-4 md:min-h-[452px] md:pb-8 lg:min-h-[484px] lg:px-8 lg:pt-5 lg:pb-10">
           {/* Top Society Location & Quick Controls */}
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
@@ -593,7 +603,7 @@ export function CustomerHomeView({
                       onKeyDown={(e) => {
                         if (e.key === "Enter") setIsEditingAddress(false);
                       }}
-                      className="h-8 min-w-0 flex-1 bg-transparent text-xs font-semibold text-white placeholder:text-white/60 focus:outline-none"
+                      className="h-9 min-w-0 flex-1 bg-transparent text-base font-semibold text-white placeholder:text-white/60 focus:outline-none sm:h-8 sm:text-xs"
                       placeholder="Enter your society or street address"
                     />
                     <button
@@ -609,7 +619,7 @@ export function CustomerHomeView({
             </AnimatePresence>
 
             {/* Live Active Pros Pill */}
-            <div className="mt-5 md:mt-8">
+            <div className="mt-3.5 sm:mt-5 md:mt-8">
               <span className="inline-flex items-center gap-2 rounded-full border border-emerald-300/30 bg-emerald-400/15 px-3 py-1 text-[11px] font-semibold text-emerald-100 backdrop-blur-md sm:text-xs">
                 <span className="h-2 w-2 animate-pulse rounded-full bg-[#34D399]" />
                 <AnimatedShinyText className="text-emerald-100">
@@ -619,14 +629,14 @@ export function CustomerHomeView({
             </div>
 
             {/* Editorial Warm Greeting (Prestige UI TextReveal + RotatingWords) */}
-            <div className="mt-3">
+            <div className="mt-2.5 sm:mt-3">
               <TextReveal
                 key={heroGreeting}
                 as="h1"
                 text={heroGreeting}
-                className="font-heading text-[28px] leading-[1.1] font-extrabold tracking-tight text-white drop-shadow-xs sm:text-4xl lg:text-[42px]"
+                className="font-heading text-[24px] leading-[1.12] font-extrabold tracking-tight text-white drop-shadow-xs sm:text-4xl lg:text-[42px]"
               />
-              <p className="mt-2 text-xs text-rose-100/90 sm:text-sm">
+              <p className="mt-1.5 text-xs text-rose-100/90 sm:mt-2 sm:text-sm">
                 Verified neighborhood{" "}
                 <RotatingWords
                   words={HERO_ROLES}
@@ -642,10 +652,10 @@ export function CustomerHomeView({
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
-              className="relative mt-5"
+              className="relative mt-3.5 sm:mt-5"
             >
               <div
-                className={`relative flex h-13.5 items-center gap-3 rounded-full bg-white px-4.5 text-[#121011] shadow-[0_16px_36px_-10px_rgba(0,0,0,0.42)] transition-all duration-200 ${
+                className={`relative flex h-12 items-center gap-2.5 rounded-full bg-white px-4 text-[#121011] shadow-[0_16px_36px_-10px_rgba(0,0,0,0.42)] transition-all duration-200 sm:h-13.5 sm:gap-3 sm:px-4.5 ${
                   isSearchFocused
                     ? "ring-4 ring-white/35"
                     : "hover:shadow-[0_20px_42px_-10px_rgba(0,0,0,0.5)]"
@@ -667,7 +677,7 @@ export function CustomerHomeView({
                         onSelectService(top.trade, top.prefillNote);
                       }
                     }}
-                    className="relative z-10 h-full w-full bg-transparent text-sm font-medium text-[#121011] focus:outline-none"
+                    className="relative z-10 h-full w-full bg-transparent text-base font-medium text-[#121011] focus:outline-none sm:text-sm"
                   />
 
                   {/* Animated Rotating Placeholder (Urban Company / Swiggy Signature) */}
@@ -823,7 +833,7 @@ export function CustomerHomeView({
         </div>
 
         {/* Mobile Seamless Visual Showcase Band (All 3 Pros Uncropped Below Search) */}
-        <div className="relative mt-3 aspect-[16/9] min-h-[210px] w-full overflow-hidden rounded-b-[32px] sm:rounded-b-[38px] md:hidden">
+        <div className="relative mt-2.5 h-[176px] w-full overflow-hidden rounded-b-[32px] sm:h-[235px] sm:rounded-b-[38px] md:hidden">
           <div
             className="absolute inset-0"
             style={{
@@ -881,12 +891,12 @@ export function CustomerHomeView({
       </header>
 
       {/* 2. MAIN WARM CONSUMER CATALOG */}
-      <main className="mx-auto max-w-6xl space-y-9 px-4 pt-7 sm:px-6 lg:px-8">
-        {/* Primary 3D Studio Service Cards */}
+      <main className="mx-auto max-w-6xl space-y-7 px-4 pt-5 sm:space-y-9 sm:px-6 sm:pt-7 lg:px-8">
+        {/* Primary 3D Studio Service Cards (3-Up Above-The-Fold Grid on Mobile & Desktop) */}
         <section>
           <div className="flex items-baseline justify-between">
             <div>
-              <h2 className="font-heading text-xl font-extrabold tracking-tight text-[#121011] sm:text-2xl">
+              <h2 className="font-heading text-lg font-extrabold tracking-tight text-[#121011] sm:text-2xl">
                 Choose a service
               </h2>
             </div>
@@ -896,7 +906,7 @@ export function CustomerHomeView({
             </span>
           </div>
 
-          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="mt-3 grid grid-cols-3 gap-2.5 sm:mt-4 sm:gap-4">
             {PRIMARY_SERVICES.map((svc, idx) => (
               <PrimaryServiceCard
                 key={svc.trade}
@@ -972,49 +982,49 @@ export function CustomerHomeView({
               />
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid grid-cols-3 gap-2 sm:gap-3">
               <SpotlightCard
                 spotlightColor="rgba(217, 119, 6, 0.06)"
-                className="warm-card rounded-[22px] p-4 transition-transform duration-200 hover:-translate-y-0.5"
+                className="warm-card rounded-[18px] p-3 transition-transform duration-200 hover:-translate-y-0.5 sm:rounded-[22px] sm:p-4"
               >
-                <span className="flex h-9.5 w-9.5 items-center justify-center rounded-xl bg-[#FFF7ED] text-amber-700">
-                  <Camera className="h-4.5 w-4.5" />
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FFF7ED] text-amber-700 sm:h-9.5 sm:w-9.5">
+                  <Camera className="h-4 w-4 sm:h-4.5 sm:w-4.5" />
                 </span>
-                <h4 className="mt-2.5 text-xs font-extrabold text-[#121011]">
+                <h4 className="mt-2 text-[11px] font-extrabold text-[#121011] sm:mt-2.5 sm:text-xs">
                   Photo first
                 </h4>
-                <p className="mt-1 text-[11px] leading-relaxed text-[#64606A]">
-                  Carry exact spares on visit one.
+                <p className="mt-0.5 text-[10px] leading-snug text-[#64606A] sm:mt-1 sm:text-[11px] sm:leading-relaxed">
+                  Exact spares on visit one.
                 </p>
               </SpotlightCard>
 
               <SpotlightCard
                 spotlightColor="rgba(5, 150, 105, 0.06)"
-                className="warm-card rounded-[22px] p-4 transition-transform duration-200 hover:-translate-y-0.5"
+                className="warm-card rounded-[18px] p-3 transition-transform duration-200 hover:-translate-y-0.5 sm:rounded-[22px] sm:p-4"
               >
-                <span className="flex h-9.5 w-9.5 items-center justify-center rounded-xl bg-[#ECFDF5] text-[#059669]">
-                  <ShieldCheck className="h-4.5 w-4.5" />
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#ECFDF5] text-[#059669] sm:h-9.5 sm:w-9.5">
+                  <ShieldCheck className="h-4 w-4 sm:h-4.5 sm:w-4.5" />
                 </span>
-                <h4 className="mt-2.5 text-xs font-extrabold text-[#121011]">
+                <h4 className="mt-2 text-[11px] font-extrabold text-[#121011] sm:mt-2.5 sm:text-xs">
                   15-day shield
                 </h4>
-                <p className="mt-1 text-[11px] leading-relaxed text-[#64606A]">
-                  Free rework unlocked at door PIN.
+                <p className="mt-0.5 text-[10px] leading-snug text-[#64606A] sm:mt-1 sm:text-[11px] sm:leading-relaxed">
+                  Free rework via door PIN.
                 </p>
               </SpotlightCard>
 
               <SpotlightCard
                 spotlightColor="rgba(2, 132, 199, 0.06)"
-                className="warm-card rounded-[22px] p-4 transition-transform duration-200 hover:-translate-y-0.5"
+                className="warm-card rounded-[18px] p-3 transition-transform duration-200 hover:-translate-y-0.5 sm:rounded-[22px] sm:p-4"
               >
-                <span className="flex h-9.5 w-9.5 items-center justify-center rounded-xl bg-[#F0F9FF] text-sky-700">
-                  <Receipt className="h-4.5 w-4.5" />
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F0F9FF] text-sky-700 sm:h-9.5 sm:w-9.5">
+                  <Receipt className="h-4 w-4 sm:h-4.5 sm:w-4.5" />
                 </span>
-                <h4 className="mt-2.5 text-xs font-extrabold text-[#121011]">
+                <h4 className="mt-2 text-[11px] font-extrabold text-[#121011] sm:mt-2.5 sm:text-xs">
                   Original MRP
                 </h4>
-                <p className="mt-1 text-[11px] leading-relaxed text-[#64606A]">
-                  Hardware receipt attached to bill.
+                <p className="mt-0.5 text-[10px] leading-snug text-[#64606A] sm:mt-1 sm:text-[11px] sm:leading-relaxed">
+                  Shop receipt on your bill.
                 </p>
               </SpotlightCard>
             </div>
@@ -1065,14 +1075,14 @@ export function CustomerHomeView({
         </section>
       </main>
 
-      {/* Mobile Frosted Apple-Glass Bottom Navigation Bar */}
+      {/* Mobile Frosted Apple-Glass Bottom Navigation Bar with Safe Area Inset */}
       <nav
         aria-label="Mobile navigation"
-        className="apple-glass fixed inset-x-0 bottom-0 z-40 flex h-16 items-center justify-around border-x-0 border-b-0 px-4 sm:hidden"
+        className="apple-glass fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-x-0 border-b-0 px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:hidden"
       >
         <button
           type="button"
-          className="flex flex-col items-center gap-0.5 text-[#BE1E36]"
+          className="flex min-w-[64px] flex-col items-center gap-0.5 py-1 text-[#BE1E36]"
         >
           <Home className="h-5 w-5" />
           <span className="text-[10px] font-bold">Home</span>
@@ -1081,12 +1091,12 @@ export function CustomerHomeView({
         <button
           type="button"
           onClick={onOpenBookings}
-          className="relative flex flex-col items-center gap-0.5 text-[#64606A] hover:text-[#121011]"
+          className="relative flex min-w-[64px] flex-col items-center gap-0.5 py-1 text-[#64606A] hover:text-[#121011]"
         >
           <Receipt className="h-5 w-5" />
           <span className="text-[10px] font-semibold">Bookings</span>
           {(activeWarrantyCount > 0 || totalBookingsCount > 0) && (
-            <span className="absolute top-0 right-1 h-2 w-2 rounded-full bg-[#059669]" />
+            <span className="absolute top-0.5 right-4 h-2 w-2 rounded-full bg-[#059669]" />
           )}
         </button>
 
@@ -1094,7 +1104,7 @@ export function CustomerHomeView({
           href="/partner"
           target="_blank"
           rel="noopener noreferrer"
-          className="flex flex-col items-center gap-0.5 text-[#64606A] hover:text-[#121011]"
+          className="flex min-w-[64px] flex-col items-center gap-0.5 py-1 text-[#64606A] hover:text-[#121011]"
         >
           <Wrench className="h-5 w-5" />
           <span className="text-[10px] font-semibold">Partner</span>
@@ -1103,7 +1113,7 @@ export function CustomerHomeView({
         <button
           type="button"
           onClick={() => (user ? onOpenBookings() : openAuthModal("login"))}
-          className="flex flex-col items-center gap-0.5 text-[#64606A] hover:text-[#121011]"
+          className="flex min-w-[64px] flex-col items-center gap-0.5 py-1 text-[#64606A] hover:text-[#121011]"
         >
           {user?.avatarUrl ? (
             <span className="relative h-5 w-5 overflow-hidden rounded-full ring-1 ring-black/15">

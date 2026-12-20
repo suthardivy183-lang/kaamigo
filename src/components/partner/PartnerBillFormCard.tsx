@@ -174,6 +174,7 @@ export function PartnerBillFormCard({
             <input
               id="partner-labor-fee"
               type="number"
+              inputMode="numeric"
               min={0}
               step={10}
               value={laborInput}
@@ -207,6 +208,7 @@ export function PartnerBillFormCard({
               <input
                 id="partner-parts-cost"
                 type="number"
+                inputMode="numeric"
                 min={0}
                 step={10}
                 value={partsInput}
@@ -232,7 +234,7 @@ export function PartnerBillFormCard({
               value={shopName}
               onChange={(e) => setShopName(e.target.value)}
               placeholder="Shop name"
-              className="col-span-3 h-9 rounded-lg border border-white/10 bg-[#111827] px-2.5 text-xs font-semibold text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none"
+              className="col-span-3 h-10 rounded-lg border border-white/10 bg-[#111827] px-2.5 text-base font-semibold text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none sm:h-9 sm:text-xs"
             />
             <input
               type="text"
@@ -240,7 +242,7 @@ export function PartnerBillFormCard({
               value={billNo}
               onChange={(e) => setBillNo(e.target.value)}
               placeholder="#4102"
-              className="col-span-2 h-9 rounded-lg border border-white/10 bg-[#111827] px-2.5 text-xs font-semibold text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none"
+              className="col-span-2 h-10 rounded-lg border border-white/10 bg-[#111827] px-2.5 text-base font-semibold text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none sm:h-9 sm:text-xs"
             />
           </div>
 

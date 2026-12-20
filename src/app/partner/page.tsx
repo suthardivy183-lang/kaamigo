@@ -423,7 +423,7 @@ export default function PartnerAppPage() {
             <span className="h-1 w-10 rounded-full bg-white/25" />
           </div>
 
-          <div className="flex-1 overflow-y-auto px-4 pt-1 pb-11 sm:pb-6">
+          <div className="flex-1 overflow-y-auto px-4 pt-1 pb-[max(2.5rem,calc(1.25rem+env(safe-area-inset-bottom)))] sm:pb-6">
             {!isHydrated ? (
               <div className="animate-pulse space-y-3 py-2">
                 <div className="h-12 rounded-2xl bg-[#1F2937]" />

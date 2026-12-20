@@ -49,7 +49,7 @@ export function DiscreteDemoModePill() {
   }, []);
 
   return (
-    <div className="fixed right-3 bottom-20 z-50 flex flex-col items-end sm:bottom-3">
+    <div className="fixed right-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-50 flex flex-col items-end sm:bottom-3">
       {isOpen && (
         <div className="animate-slide-up-fade mb-2 w-72 rounded-2xl border border-white/70 bg-white/90 p-3.5 text-[#09090B] shadow-2xl backdrop-blur-2xl backdrop-saturate-150">
           <div className="flex items-center justify-between border-b border-[#E4E4E7] pb-2.5">

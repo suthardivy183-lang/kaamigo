@@ -116,6 +116,15 @@
     background-color: var(--surface-warm);
     color: var(--slate-text);
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    overflow-x: clip;
+    overscroll-behavior-y: none;
+  }
+
+  button,
+  a,
+  [role="button"],
+  [role="radio"] {
+    touch-action: manipulation;
   }
 
   h1,
@@ -345,4 +354,13 @@
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* iOS / Android Notch & Home Indicator Safe Area Helpers */
+.pt-safe {
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+}
+
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
 }
