@@ -117,7 +117,7 @@ function LiquidButton({
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-0 left-0 -z-10 h-full w-full overflow-hidden rounded-full bg-gradient-to-b from-white/35 via-white/10 to-transparent backdrop-blur-xs sm:backdrop-blur-md dark:from-white/15 dark:via-white/5"
+        className="pointer-events-none absolute top-0 left-0 -z-10 h-full w-full overflow-hidden rounded-full bg-gradient-to-b from-white/35 via-white/10 to-transparent md:backdrop-blur-md dark:from-white/15 dark:via-white/5"
       />
 
       <div className="pointer-events-none z-10 inline-flex items-center justify-center gap-2">

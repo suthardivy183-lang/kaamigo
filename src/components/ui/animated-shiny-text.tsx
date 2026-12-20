@@ -9,29 +9,16 @@ export interface AnimatedShinyTextProps
 }
 
 /**
- * 21st.dev / Magic UI AnimatedShinyText — metallic light sweep across
- * status pills and highlight labels.
+ * Clean zero-repaint highlight label (avoids continuous 60fps CPU
+ * background-position rasterization on mobile browsers).
  */
 export function AnimatedShinyText({
   children,
   className,
-  shimmerWidth = 100,
   ...props
 }: AnimatedShinyTextProps) {
   return (
-    <span
-      style={
-        {
-          "--shiny-width": `${shimmerWidth}px`,
-        } as React.CSSProperties
-      }
-      className={cn(
-        "animate-shiny-text inline-flex items-center bg-clip-text bg-no-repeat [background-position:0_0] [background-size:var(--shiny-width)_100%]",
-        "bg-gradient-to-r from-transparent via-current/90 via-50% to-transparent",
-        className
-      )}
-      {...props}
-    >
+    <span className={cn("inline-flex items-center", className)} {...props}>
       {children}
     </span>
   );

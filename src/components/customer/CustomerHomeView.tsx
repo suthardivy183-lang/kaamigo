@@ -215,10 +215,24 @@ const PRIMARY_SERVICES: PrimaryServiceConfig[] = [
   },
 ];
 
+const RotatingSearchHint = React.memo(function RotatingSearchHint() {
+  const rotatingHint = useRotatingPlaceholder(SEARCH_HINTS, 2600, true);
+  return (
+    <div className="pointer-events-none absolute inset-0 flex items-center overflow-hidden text-sm text-[#64606A]">
+      <span className="mr-1 shrink-0">Search for</span>
+      <span
+        key={rotatingHint}
+        className="animate-slide-up-fade truncate font-semibold text-[#121011]/75"
+      >
+        &lsquo;{rotatingHint}&rsquo;
+      </span>
+    </div>
+  );
+});
+
 const PrimaryServiceCard = React.memo(function PrimaryServiceCard({
   service,
   freeCount,
-  index,
   onSelect,
 }: {
   service: PrimaryServiceConfig;
@@ -227,20 +241,10 @@ const PrimaryServiceCard = React.memo(function PrimaryServiceCard({
   onSelect: () => void;
 }) {
   return (
-    <motion.button
+    <button
       type="button"
       onClick={onSelect}
-      initial={{ opacity: 0, y: 18 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{
-        type: "spring",
-        stiffness: 320,
-        damping: 26,
-        delay: 0.08 + index * 0.06,
-      }}
-      whileHover={{ y: -4 }}
-      whileTap={{ scale: 0.985 }}
-      className="warm-card group relative flex cursor-pointer flex-col overflow-hidden rounded-[22px] text-left transition-all duration-300 hover:border-[#121011]/25 sm:rounded-[28px]"
+      className="warm-card group relative flex cursor-pointer flex-col overflow-hidden rounded-[22px] text-left transition-transform duration-150 hover:-translate-y-1 hover:border-[#121011]/25 active:scale-[0.98] sm:rounded-[28px]"
     >
       {/* Clean Executive Top Accent Hairline (Expands Smoothly on Hover) */}
       <span
@@ -251,7 +255,7 @@ const PrimaryServiceCard = React.memo(function PrimaryServiceCard({
       <div
         className={`relative flex h-24 w-full items-center justify-center overflow-hidden ${service.artBg} px-2 pt-2 sm:h-36 sm:px-4 sm:pt-3`}
       >
-        <div className="relative h-18 w-18 transition-transform duration-300 ease-out group-hover:-translate-y-1 group-hover:scale-105 sm:h-28 sm:w-28">
+        <div className="relative h-18 w-18 transition-transform duration-200 ease-out group-hover:-translate-y-1 group-hover:scale-105 sm:h-28 sm:w-28">
           <Image
             src={service.iconSrc}
             alt={service.title}
@@ -264,15 +268,15 @@ const PrimaryServiceCard = React.memo(function PrimaryServiceCard({
 
         {/* Live Availability Pill Floating Over Art */}
         <span
-          className={`absolute top-1.5 right-1.5 inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[9px] font-bold shadow-xs backdrop-blur-md sm:top-3 sm:right-3 sm:gap-1.5 sm:px-2.5 sm:py-1 sm:text-[11px] ${
+          className={`absolute top-1.5 right-1.5 inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[9px] font-bold shadow-xs sm:top-3 sm:right-3 sm:gap-1.5 sm:px-2.5 sm:py-1 sm:text-[11px] ${
             freeCount > 0
-              ? "bg-white/92 text-[#059669]"
-              : "bg-white/85 text-[#64606A]"
+              ? "bg-white/95 text-[#059669]"
+              : "bg-white/90 text-[#64606A]"
           }`}
         >
           <span
             className={`h-1.5 w-1.5 rounded-full ${
-              freeCount > 0 ? "animate-pulse bg-[#059669]" : "bg-neutral-400"
+              freeCount > 0 ? "bg-[#059669]" : "bg-neutral-400"
             }`}
           />
           <span className="sm:hidden">
@@ -313,13 +317,12 @@ const PrimaryServiceCard = React.memo(function PrimaryServiceCard({
           </span>
         </div>
       </div>
-    </motion.button>
+    </button>
   );
 });
 
 const QuickRepairTile = React.memo(function QuickRepairTile({
   item,
-  index,
   onSelect,
 }: {
   item: QuickRepairItem;
@@ -327,26 +330,16 @@ const QuickRepairTile = React.memo(function QuickRepairTile({
   onSelect: () => void;
 }) {
   return (
-    <motion.button
+    <button
       type="button"
       onClick={onSelect}
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{
-        type: "spring",
-        stiffness: 340,
-        damping: 28,
-        delay: 0.16 + index * 0.04,
-      }}
-      whileHover={{ y: -3 }}
-      whileTap={{ scale: 0.96 }}
-      className="group flex flex-col items-center text-center"
+      className="group flex flex-col items-center text-center transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.96]"
     >
       <SpotlightCard
         spotlightColor="rgba(190, 30, 54, 0.10)"
         className={`relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-[22px] border border-black/[0.06] ${item.tileBg} p-2.5 shadow-[0_6px_18px_-10px_rgba(18,16,17,0.12)] transition group-hover:border-black/20 group-hover:shadow-[0_14px_28px_-12px_rgba(18,16,17,0.18)]`}
       >
-        <div className="relative h-full w-full transition-transform duration-300 group-hover:scale-108">
+        <div className="relative h-full w-full transition-transform duration-200 group-hover:scale-105">
           <Image
             src={item.iconSrc}
             alt={item.label}
@@ -362,7 +355,7 @@ const QuickRepairTile = React.memo(function QuickRepairTile({
       <span className="mt-0.5 hidden text-[10px] text-[#64606A] sm:block">
         {item.sublabel}
       </span>
-    </motion.button>
+    </button>
   );
 });
 
@@ -399,11 +392,6 @@ export function CustomerHomeView({
     : "Hi there, what can we fix today?";
 
   const debouncedQuery = useDebounce(searchQuery, 120);
-  const rotatingHint = useRotatingPlaceholder(
-    SEARCH_HINTS,
-    2500,
-    searchQuery.length === 0
-  );
 
   const freeCountByTrade = useMemo(() => {
     const counts: Record<Trade, number> = {
@@ -620,15 +608,15 @@ export function CustomerHomeView({
 
             {/* Live Active Pros Pill */}
             <div className="mt-3.5 sm:mt-5 md:mt-8">
-              <span className="inline-flex items-center gap-2 rounded-full border border-emerald-300/30 bg-emerald-400/15 px-3 py-1 text-[11px] font-semibold text-emerald-100 backdrop-blur-md sm:text-xs">
-                <span className="h-2 w-2 animate-pulse rounded-full bg-[#34D399]" />
+              <span className="inline-flex items-center gap-2 rounded-full border border-emerald-300/30 bg-emerald-950/55 px-3 py-1 text-[11px] font-semibold text-emerald-100 sm:text-xs md:bg-emerald-400/15 md:backdrop-blur-md">
+                <span className="h-2 w-2 rounded-full bg-[#34D399]" />
                 <AnimatedShinyText className="text-emerald-100">
                   {totalFreePros} verified pros active within 3 km
                 </AnimatedShinyText>
               </span>
             </div>
 
-            {/* Editorial Warm Greeting (Prestige UI TextReveal + RotatingWords) */}
+            {/* Editorial Warm Greeting */}
             <div className="mt-2.5 sm:mt-3">
               <TextReveal
                 key={heroGreeting}
@@ -640,25 +628,20 @@ export function CustomerHomeView({
                 Verified neighborhood{" "}
                 <RotatingWords
                   words={HERO_ROLES}
-                  interval={2400}
+                  interval={2800}
                   className="font-bold text-amber-200"
                 />{" "}
                 right around Adajan.
               </p>
             </div>
 
-            {/* Prominent White Pill Search Bar with Live Rotating Hints */}
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
-              className="relative mt-3.5 sm:mt-5"
-            >
+            {/* Prominent White Pill Search Bar with Isolated Rotating Hints */}
+            <div className="relative mt-3.5 sm:mt-5">
               <div
-                className={`relative flex h-12 items-center gap-2.5 rounded-full bg-white px-4 text-[#121011] shadow-[0_16px_36px_-10px_rgba(0,0,0,0.42)] transition-all duration-200 sm:h-13.5 sm:gap-3 sm:px-4.5 ${
+                className={`relative flex h-12 items-center gap-2.5 rounded-full bg-white px-4 text-[#121011] shadow-[0_14px_30px_-10px_rgba(0,0,0,0.38)] transition-shadow duration-200 sm:h-13.5 sm:gap-3 sm:px-4.5 ${
                   isSearchFocused
                     ? "ring-4 ring-white/35"
-                    : "hover:shadow-[0_20px_42px_-10px_rgba(0,0,0,0.5)]"
+                    : "hover:shadow-[0_20px_42px_-10px_rgba(0,0,0,0.48)]"
                 }`}
               >
                 <Search className="h-4.5 w-4.5 shrink-0 text-[#64606A]" />
@@ -680,24 +663,8 @@ export function CustomerHomeView({
                     className="relative z-10 h-full w-full bg-transparent text-base font-medium text-[#121011] focus:outline-none sm:text-sm"
                   />
 
-                  {/* Animated Rotating Placeholder (Urban Company / Swiggy Signature) */}
-                  {!searchQuery && (
-                    <div className="pointer-events-none absolute inset-0 flex items-center overflow-hidden text-sm text-[#64606A]">
-                      <span className="mr-1 shrink-0">Search for</span>
-                      <AnimatePresence mode="wait">
-                        <motion.span
-                          key={rotatingHint}
-                          initial={{ opacity: 0, y: 8 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -8 }}
-                          transition={{ duration: 0.24 }}
-                          className="truncate font-semibold text-[#121011]/75"
-                        >
-                          &lsquo;{rotatingHint}&rsquo;
-                        </motion.span>
-                      </AnimatePresence>
-                    </div>
-                  )}
+                  {/* Isolated Rotating Placeholder (Zero Full-Page Re-Renders) */}
+                  {!searchQuery && <RotatingSearchHint />}
                 </div>
 
                 {searchQuery && (
@@ -775,7 +742,7 @@ export function CustomerHomeView({
                   </motion.div>
                 )}
               </AnimatePresence>
-            </motion.div>
+            </div>
 
             {/* Compact Promise & Quick-Action Strip (Desktop & Tablet Left Column) */}
             <div className="mt-5 hidden flex-wrap gap-2 md:flex">
@@ -873,7 +840,7 @@ export function CustomerHomeView({
             <button
               type="button"
               onClick={() => onSelectService("Electrical", undefined, "URGENT")}
-              className="inline-flex w-fit items-center gap-2 rounded-full border border-white/20 bg-black/35 px-3 py-1.5 text-[11px] font-semibold text-white backdrop-blur-md"
+              className="inline-flex w-fit items-center gap-2 rounded-full border border-white/20 bg-black/55 px-3 py-1.5 text-[11px] font-semibold text-white"
             >
               <Zap className="h-3.5 w-3.5 text-amber-300" />
               <span>10-Min Urgent</span>
@@ -881,7 +848,7 @@ export function CustomerHomeView({
             <button
               type="button"
               onClick={() => onSelectService("Plumbing", undefined, "URGENT")}
-              className="inline-flex w-fit items-center gap-2 rounded-full border border-white/20 bg-black/35 px-3 py-1.5 text-[11px] font-semibold text-white backdrop-blur-md"
+              className="inline-flex w-fit items-center gap-2 rounded-full border border-white/20 bg-black/55 px-3 py-1.5 text-[11px] font-semibold text-white"
             >
               <ShieldCheck className="h-3.5 w-3.5 text-emerald-300" />
               <span>15-Day Shield</span>
@@ -1043,11 +1010,12 @@ export function CustomerHomeView({
             </span>
           </div>
 
-          <InfiniteMarquee duration={34} gap="0.875rem" className="py-1">
+          {/* Native Thumb-Swipe Carousel on Mobile (Zero Background GPU Drain) */}
+          <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 py-1 sm:hidden">
             {NEIGHBOR_REVIEWS.map((review) => (
               <div
                 key={review.name}
-                className="warm-card w-[272px] shrink-0 rounded-2xl p-4"
+                className="warm-card w-[264px] shrink-0 snap-start rounded-2xl p-4"
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0">
@@ -1071,7 +1039,40 @@ export function CustomerHomeView({
                 </p>
               </div>
             ))}
-          </InfiniteMarquee>
+          </div>
+
+          {/* Smooth Infinite Marquee on Desktop */}
+          <div className="hidden sm:block">
+            <InfiniteMarquee duration={34} gap="0.875rem" className="py-1">
+              {NEIGHBOR_REVIEWS.map((review) => (
+                <div
+                  key={review.name}
+                  className="warm-card w-[272px] shrink-0 rounded-2xl p-4"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="truncate text-xs font-extrabold text-[#121011]">
+                        {review.name}{" "}
+                        <span className="font-medium text-[#64606A]">
+                          · {review.area}
+                        </span>
+                      </div>
+                      <div className="text-[11px] font-medium text-[#059669]">
+                        Pro: {review.pro}
+                      </div>
+                    </div>
+                    <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-700">
+                      <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                      5.0
+                    </span>
+                  </div>
+                  <p className="mt-2.5 text-xs leading-relaxed text-[#27242A]">
+                    &ldquo;{review.quote}&rdquo;
+                  </p>
+                </div>
+              ))}
+            </InfiniteMarquee>
+          </div>
         </section>
       </main>
 

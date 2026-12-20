@@ -21,6 +21,11 @@ import {
 } from "@/lib/image-utils";
 import { playOtpSuccessChime } from "@/lib/sound";
 import { CustomerHomeView } from "@/components/customer/CustomerHomeView";
+import { ProblemDetailsView } from "@/components/customer/ProblemDetailsView";
+import { CustomerNavbar } from "@/components/customer/CustomerNavbar";
+import { InlineNearbyProsList } from "@/components/customer/InlineNearbyProsList";
+import { LiveBookingTracker } from "@/components/customer/LiveBookingTracker";
+import { MyBookingsSheet } from "@/components/customer/MyBookingsSheet";
 import { LiquidButton } from "@/components/ui/liquid-glass-button";
 import type {
   AiPhotoAnalysis,
@@ -30,44 +35,6 @@ import type {
   Technician,
   Trade,
 } from "@/types/kaamigo";
-
-const ProblemDetailsView = dynamic(
-  () =>
-    import("@/components/customer/ProblemDetailsView").then(
-      (mod) => mod.ProblemDetailsView
-    ),
-  {
-    loading: () => (
-      <div className="flex min-h-[100dvh] items-center justify-center bg-[#FAF8F5] text-xs font-semibold text-[#64606A]">
-        Loading service details…
-      </div>
-    ),
-  }
-);
-
-const CustomerNavbar = dynamic(() =>
-  import("@/components/customer/CustomerNavbar").then(
-    (mod) => mod.CustomerNavbar
-  )
-);
-
-const InlineNearbyProsList = dynamic(() =>
-  import("@/components/customer/InlineNearbyProsList").then(
-    (mod) => mod.InlineNearbyProsList
-  )
-);
-
-const LiveBookingTracker = dynamic(() =>
-  import("@/components/customer/LiveBookingTracker").then(
-    (mod) => mod.LiveBookingTracker
-  )
-);
-
-const MyBookingsSheet = dynamic(() =>
-  import("@/components/customer/MyBookingsSheet").then(
-    (mod) => mod.MyBookingsSheet
-  )
-);
 
 const NeighborhoodMap = dynamic(
   () => import("@/components/NeighborhoodMap"),
@@ -802,20 +769,18 @@ export function CustomerExperience() {
         )}
       </AnimatePresence>
 
-      {/* My Bookings & Active Warranties Sheet (Lazy-Loaded Only When Opened) */}
-      {isBookingsOpen && (
-        <MyBookingsSheet
-          isOpen={isBookingsOpen}
-          bookings={bookings}
-          technicians={technicians}
-          onClose={() => setIsBookingsOpen(false)}
-          onSelectBooking={(bookingId) => {
-            setTrackedBookingId(bookingId);
-            setIsBookingsOpen(false);
-            setStep("tracking");
-          }}
-        />
-      )}
+      {/* My Bookings & Active Warranties Sheet */}
+      <MyBookingsSheet
+        isOpen={isBookingsOpen}
+        bookings={bookings}
+        technicians={technicians}
+        onClose={() => setIsBookingsOpen(false)}
+        onSelectBooking={(bookingId) => {
+          setTrackedBookingId(bookingId);
+          setIsBookingsOpen(false);
+          setStep("tracking");
+        }}
+      />
     </>
   );
 }

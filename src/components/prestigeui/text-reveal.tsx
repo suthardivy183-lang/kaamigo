@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 
 type TextRevealProps = {
@@ -14,32 +13,9 @@ type TextRevealProps = {
 function TextReveal({
   text,
   className,
-  delay = 0,
   as: Tag = "p",
 }: TextRevealProps) {
-  const words = text.split(" ");
-  const reduce = useReducedMotion();
-
-  return (
-    <Tag className={cn("flex flex-wrap", className)}>
-      {words.map((word, index) => (
-        <motion.span
-          key={`${word}-${index}`}
-          initial={reduce ? false : { opacity: 0, y: 10 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-20px" }}
-          transition={{
-            duration: 0.35,
-            delay: delay + index * 0.03,
-            ease: [0.23, 1, 0.32, 1],
-          }}
-          className="mr-[0.28em] inline-block"
-        >
-          {word}
-        </motion.span>
-      ))}
-    </Tag>
-  );
+  return <Tag className={cn("animate-slide-up-fade", className)}>{text}</Tag>;
 }
 
 export { TextReveal, type TextRevealProps };
