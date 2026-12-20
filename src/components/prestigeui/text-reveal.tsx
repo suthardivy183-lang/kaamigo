@@ -25,15 +25,15 @@ function TextReveal({
       {words.map((word, index) => (
         <motion.span
           key={`${word}-${index}`}
-          initial={reduce ? false : { opacity: 0, y: 14, filter: "blur(8px)" }}
-          whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          viewport={{ once: true, margin: "-40px" }}
+          initial={reduce ? false : { opacity: 0, y: 10 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-20px" }}
           transition={{
-            duration: 0.55,
-            delay: delay + index * 0.045,
+            duration: 0.35,
+            delay: delay + index * 0.03,
             ease: [0.23, 1, 0.32, 1],
           }}
-          className="mr-[0.28em] inline-block will-change-transform"
+          className="mr-[0.28em] inline-block"
         >
           {word}
         </motion.span>

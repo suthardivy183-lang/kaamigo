@@ -21,7 +21,7 @@ import {
   Zap,
 } from "lucide-react";
 import { ADAJAN_CENTER } from "@/data/seed";
-import { useKaamigoStore } from "@/lib/store";
+import { useKaamigoClock, useKaamigoStore } from "@/lib/store";
 import { useAvailabilityEngine } from "@/hooks/useAvailabilityEngine";
 import {
   formatINR,
@@ -49,12 +49,12 @@ export default function ExpoCommandCenterPage() {
     demoSettings,
     syncMode,
     isHydrated,
-    nowMs,
     setDemoSpeedMode,
     checkInTechnician,
     triggerGhostExpiryCountdown,
     resetDemoData,
   } = useKaamigoStore();
+  const nowMs = useKaamigoClock();
 
   const { expiryToasts, dismissToast } = useAvailabilityEngine();
   const [adminToast, setAdminToast] = useState<AdminToast | null>(null);

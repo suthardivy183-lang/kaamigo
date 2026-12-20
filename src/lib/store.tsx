@@ -74,7 +74,6 @@ export interface KaamigoStoreContextValue {
   liveDemoPro: Technician;
   syncMode: SyncMode;
   isHydrated: boolean;
-  nowMs: number;
   updateTechnician: (id: string, patch: Partial<Technician>) => Promise<void>;
   checkInTechnician: (id: string) => Promise<void>;
   setTechnicianOffline: (id: string) => Promise<void>;
@@ -117,6 +116,8 @@ export interface KaamigoStoreContextValue {
 const KaamigoStoreContext = createContext<KaamigoStoreContextValue | undefined>(
   undefined
 );
+
+const KaamigoClockContext = createContext<number>(1766128800000);
 
 function readLocalSnapshot(): KaamigoDatabaseSnapshot {
   if (typeof window === "undefined") {
@@ -377,6 +378,7 @@ export function KaamigoProvider({ children }: { children: React.ReactNode }) {
     if (!isHydrated) return;
 
     const interval = window.setInterval(() => {
+      if (document.visibilityState === "hidden") return;
       const currentNow = Date.now();
       setNowMs(currentNow);
 
@@ -1142,7 +1144,6 @@ export function KaamigoProvider({ children }: { children: React.ReactNode }) {
       liveDemoPro,
       syncMode,
       isHydrated,
-      nowMs,
       updateTechnician,
       checkInTechnician,
       setTechnicianOffline,
@@ -1168,7 +1169,6 @@ export function KaamigoProvider({ children }: { children: React.ReactNode }) {
       liveDemoPro,
       syncMode,
       isHydrated,
-      nowMs,
       updateTechnician,
       checkInTechnician,
       setTechnicianOffline,
@@ -1193,7 +1193,9 @@ export function KaamigoProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <KaamigoStoreContext.Provider value={value}>
-      {children}
+      <KaamigoClockContext.Provider value={nowMs}>
+        {children}
+      </KaamigoClockContext.Provider>
     </KaamigoStoreContext.Provider>
   );
 }
@@ -1204,4 +1206,8 @@ export function useKaamigoStore(): KaamigoStoreContextValue {
     throw new Error("useKaamigoStore must be used inside KaamigoProvider");
   }
   return ctx;
+}
+
+export function useKaamigoClock(): number {
+  return useContext(KaamigoClockContext);
 }

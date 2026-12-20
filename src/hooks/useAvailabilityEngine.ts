@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useKaamigoStore } from "@/lib/store";
+import { useKaamigoClock, useKaamigoStore } from "@/lib/store";
 import type { Technician, TechnicianStatus, Trade } from "@/types/kaamigo";
 
 export interface ExpiryToastNotification {
@@ -24,12 +24,12 @@ export function useAvailabilityEngine(filterTrade?: Trade) {
   const {
     technicians,
     demoSettings,
-    nowMs,
     isHydrated,
     updateTechnician,
     checkInTechnician,
     setDemoSpeedMode,
   } = useKaamigoStore();
+  const nowMs = useKaamigoClock();
 
   const [expiryToasts, setExpiryToasts] = useState<ExpiryToastNotification[]>(
     []

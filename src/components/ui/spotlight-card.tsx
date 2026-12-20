@@ -36,14 +36,16 @@ export function SpotlightCard({
       className={cn("relative overflow-hidden", className)}
       {...props}
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -inset-px rounded-[inherit] transition-opacity duration-300"
-        style={{
-          opacity,
-          background: `radial-gradient(240px circle at ${pos.x}px ${pos.y}px, ${spotlightColor}, transparent 75%)`,
-        }}
-      />
+      {opacity > 0 && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-px hidden rounded-[inherit] transition-opacity duration-200 sm:block"
+          style={{
+            opacity,
+            background: `radial-gradient(240px circle at ${pos.x}px ${pos.y}px, ${spotlightColor}, transparent 75%)`,
+          }}
+        />
+      )}
       {children}
     </div>
   );

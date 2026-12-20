@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { ShieldCheck, Wallet, X } from "lucide-react";
-import { useKaamigoStore } from "@/lib/store";
+import { useKaamigoClock, useKaamigoStore } from "@/lib/store";
 import { formatINR } from "@/lib/format";
 import { playOtpSuccessChime, playPartnerPingChime } from "@/lib/sound";
 import { PartnerFloatingTopBar } from "@/components/partner/PartnerFloatingTopBar";
@@ -40,7 +40,6 @@ export default function PartnerAppPage() {
     walletTransactions,
     bookings,
     demoSettings,
-    nowMs,
     isHydrated,
     checkInTechnician,
     setTechnicianOffline,
@@ -50,6 +49,7 @@ export default function PartnerAppPage() {
     submitDigitalBill,
     recordWalletTransaction,
   } = useKaamigoStore();
+  const nowMs = useKaamigoClock();
 
   const [isWalletOpen, setIsWalletOpen] = useState(false);
   const [walletPulse, setWalletPulse] = useState(false);

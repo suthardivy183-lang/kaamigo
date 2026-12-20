@@ -34,30 +34,26 @@ const H = 540;
 const r1 = (n: number) => Math.round(n * 10) / 10;
 
 function wavePath(i: number) {
-  // A band of fine waves across the card, each a little out of phase.
-  // Sits in the open band between the brand row and the number.
-  const base = 150 + i * 7.5;
-  const phase = i * 0.32;
+  const base = 152 + i * 11;
+  const phase = i * 0.42;
   let d = `M0 ${r1(base)}`;
-  for (let x = 0; x <= W; x += 8) {
-    const y = base + Math.sin(x / 58 + phase) * 22 + Math.sin(x / 23 + phase * 1.7) * 5;
+  for (let x = 24; x <= W; x += 24) {
+    const y = base + Math.sin(x / 58 + phase) * 20 + Math.sin(x / 25 + phase * 1.6) * 4;
     d += ` L${x} ${r1(y)}`;
   }
   return d;
 }
 
 function rosettePath(k: number) {
-  // A rosette like the ones on banknotes: an epitrochoid, rotated per layer.
-  // Right of centre, clear of the tier label above and the date below.
   const cx = 650;
   const cy = 262;
-  const R = 112 - k * 9;
-  const a = 26 - k * 1.2;
-  const lobes = 18;
-  const rot = k * 0.11;
+  const R = 110 - k * 14;
+  const a = 24 - k * 2.2;
+  const lobes = 16;
+  const rot = k * 0.16;
   let d = "";
-  for (let s = 0; s <= 720; s++) {
-    const t = (s / 720) * Math.PI * 2;
+  for (let s = 0; s <= 180; s++) {
+    const t = (s / 180) * Math.PI * 2;
     const r = R + a * Math.sin(lobes * t);
     const x = cx + r * Math.cos(t + rot);
     const y = cy + r * Math.sin(t + rot);
@@ -67,9 +63,9 @@ function rosettePath(k: number) {
 }
 
 const PRINT_SVG = (() => {
-  const waves = Array.from({ length: 14 }, (_, i) => wavePath(i)).join(" ");
-  const rosette = Array.from({ length: 7 }, (_, k) => rosettePath(k)).join(" ");
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><g fill="none" stroke="#000" stroke-width="1.15"><path d="${waves}"/><path d="${rosette}"/></g></svg>`;
+  const waves = Array.from({ length: 8 }, (_, i) => wavePath(i)).join(" ");
+  const rosette = Array.from({ length: 4 }, (_, k) => rosettePath(k)).join(" ");
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><g fill="none" stroke="#000" stroke-width="1.3"><path d="${waves}"/><path d="${rosette}"/></g></svg>`;
 })();
 const PRINT_MASK = `url("data:image/svg+xml;utf8,${encodeURIComponent(PRINT_SVG)}")`;
 
@@ -77,6 +73,12 @@ const PRINT_MASK = `url("data:image/svg+xml;utf8,${encodeURIComponent(PRINT_SVG)
 
 function subscribeReduced(callback: () => void) {
   const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+  query.addEventListener("change", callback);
+  return () => query.removeEventListener("change", callback);
+}
+
+function subscribeCoarsePointer(callback: () => void) {
+  const query = window.matchMedia("(pointer: coarse)");
   query.addEventListener("change", callback);
   return () => query.removeEventListener("change", callback);
 }
@@ -122,11 +124,17 @@ export function MembershipCard({
 }: MembershipCardProps) {
   const ref = React.useRef<HTMLDivElement>(null);
   const t = TONES[tone];
-  const reduce = React.useSyncExternalStore(
+  const reduceMotion = React.useSyncExternalStore(
     subscribeReduced,
     () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
     () => false,
   );
+  const isTouchScreen = React.useSyncExternalStore(
+    subscribeCoarsePointer,
+    () => window.matchMedia("(pointer: coarse)").matches,
+    () => false,
+  );
+  const reduce = reduceMotion || isTouchScreen;
   const inView = useInView(ref, { once: true, amount: 0.6 });
 
   // Where the light is, 0 to 1 across and down the card. It drives the tilt,
