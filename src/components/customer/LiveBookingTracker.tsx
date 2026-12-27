@@ -1,6 +1,9 @@
 "use client";
+import { JobContact } from "@/components/JobContact";
 
 import React from "react";
+import { getBookingPin } from "@/lib/booking-client";
+import { useKaamigoClock } from "@/lib/store";
 import {
   BadgeCheck,
   MapPin,
@@ -41,6 +44,9 @@ export function LiveBookingTracker({
   onSubmitRating,
   onStartNewBooking,
 }: LiveBookingTrackerProps) {
+  const now = useKaamigoClock();
+  const seconds = Math.min(60,Math.max(0, Math.ceil((Date.parse(booking.offer_expires_at ?? "") - now) / 1000)));
+  const pin = getBookingPin(booking.id);
   if (booking.status === "BILLED") {
     return (
       <DigitalBillCheckout
@@ -68,7 +74,7 @@ export function LiveBookingTracker({
   const isCancelled = booking.status === "CANCELLED";
   const isPreOtp = isRequested || isAccepted;
 
-  const fullName = technician?.name ?? "Ramesh Patel";
+  const fullName = technician?.name ?? "your technician";
   const firstName = fullName.split(" ")[0];
   const etaMins = technician ? getSingleEtaMinutes(technician.distance_km) : 8;
   const hasPhotoOrTools =
@@ -85,7 +91,7 @@ export function LiveBookingTracker({
                 Booking #{booking.id}
               </span>
               <span className="rounded-full bg-[#F3F4F6] px-2.5 py-0.5 text-[11px] font-semibold text-[#09090B]">
-                Request sent
+                {seconds > 0 ? `${seconds}s left` : "Finding a match…"}
               </span>
             </div>
 
@@ -93,6 +99,7 @@ export function LiveBookingTracker({
               Waiting for {fullName} to confirm...
             </h1>
 
+            {(booking.attempted_ids?.length ?? 0)>1 && <p role="status" className="text-xs font-semibold text-crimson">Trying another nearby technician · ₹{technician?.visiting_fee} visit</p>}
             {/* Smooth Pulsing Black Progress Bar */}
             <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-neutral-200">
               <div className="animate-uber-progress absolute inset-y-0 left-0 w-2/5 rounded-full bg-[#09090B]" />
@@ -100,7 +107,7 @@ export function LiveBookingTracker({
 
             <p className="text-xs text-[#52525B]">
               {booking.lane === "URGENT"
-                ? `Nearby in Adajan (${technician?.distance_km ?? 0.8} km) · Usually confirms in seconds`
+                ? `Nearby in Adajan (${technician?.distance_km ?? 0.8} km) · Checking availability`
                 : `Scheduled slot: ${booking.scheduled_slot}`}
             </p>
           </>
@@ -114,23 +121,23 @@ export function LiveBookingTracker({
                   Booking #{booking.id} · Confirmed
                 </span>
                 <h1 className="mt-0.5 font-heading text-xl font-extrabold tracking-tight text-[#09090B]">
-                  {firstName} is on the way
+                  {booking.scheduled_slot ? `${firstName} confirmed your visit` : `${firstName} is on the way`}
                 </h1>
                 <p className="mt-0.5 text-xs text-[#52525B]">
-                  {technician?.distance_km ?? 0.8} km away · Heading to{" "}
+                  {booking.scheduled_slot ?? `${technician?.distance_km} km away`} ·{" "}
                   {booking.customer_address.split(",")[0]}
                 </p>
               </div>
 
               {/* Bold Black ETA Badge (e.g. 8 min) */}
-              <div className="flex shrink-0 flex-col items-center justify-center rounded-xl bg-[#09090B] px-3.5 py-2 text-white shadow-xs">
+              {!booking.scheduled_slot && <div className="flex shrink-0 flex-col items-center justify-center rounded-xl bg-[#09090B] px-3.5 py-2 text-white shadow-xs">
                 <span className="font-heading text-base leading-none font-extrabold tabular-nums-strict">
                   {etaMins} min
                 </span>
                 <span className="mt-0.5 text-[10px] font-medium text-neutral-300">
                   ETA
                 </span>
-              </div>
+              </div>}
             </div>
           </>
         )}
@@ -169,15 +176,15 @@ export function LiveBookingTracker({
               Booking #{booking.id} cancelled
             </h1>
             <p className="mt-1 text-xs text-[#52525B]">
-              No platform fee was charged. You can choose another technician
-              anytime.
+              {booking.cancel_reason === "NO_MATCH" ? "No other nearby technician was available at your fee. You can try again later." : "You can choose another technician anytime."} No fee was charged.
             </p>
           </div>
         )}
       </section>
 
+      {isAccepted && <JobContact booking={booking}/>}
       {/* 2. Uber-Style 4-Digit Start PIN Bar */}
-      {isPreOtp && (
+      {isAccepted && pin && (
         <section className="flex flex-col gap-3 rounded-2xl bg-neutral-950 p-3.5 text-white shadow-md min-[400px]:flex-row min-[400px]:items-center min-[400px]:justify-between">
           <div>
             <div className="font-heading text-xs font-bold tracking-tight text-white">
@@ -190,7 +197,7 @@ export function LiveBookingTracker({
 
           <div className="flex shrink-0 items-center justify-between gap-1.5 min-[400px]:justify-end">
             <div className="flex items-center gap-1.5">
-              {booking.start_otp.split("").map((digit, i) => (
+              {pin.split("").map((digit, i) => (
                 <span
                   key={`${digit}-${i}`}
                   className="flex h-10 w-9 items-center justify-center rounded-lg bg-white font-heading text-lg font-black text-[#09090B] tabular-nums-strict min-[400px]:w-8"
@@ -200,7 +207,7 @@ export function LiveBookingTracker({
               ))}
             </div>
             <CopyButton
-              textToCopy={booking.start_otp}
+              textToCopy={pin}
               aria-label="Copy start work PIN"
               title="Copy PIN"
               className="ml-0.5 h-10 w-10 rounded-lg border-white/15 bg-white/10 px-0 text-white hover:bg-white/20 min-[400px]:w-9"
@@ -210,7 +217,7 @@ export function LiveBookingTracker({
       )}
 
       {/* 3. Technician Quick Strip (21st.dev SpotlightCard) */}
-      {technician && (
+      {technician && !isCancelled && (
         <SpotlightCard
           spotlightColor="rgba(5, 150, 105, 0.08)"
           className="rounded-2xl border border-white/80 bg-white/75 p-4 backdrop-blur-md"
@@ -235,7 +242,7 @@ export function LiveBookingTracker({
                   </h2>
                   <span className="inline-flex shrink-0 items-center gap-0.5 text-xs font-semibold text-[#09090B]">
                     <Star className="h-3 w-3 fill-[#09090B] text-[#09090B]" />
-                    {technician.rating.toFixed(1)}
+                    {technician.rating ? technician.rating.toFixed(1) : "New"}
                   </span>
                 </div>
                 <p className="mt-0.5 text-xs text-[#52525B]">
@@ -247,15 +254,14 @@ export function LiveBookingTracker({
               </div>
             </div>
 
-            {/* Clean Call Button */}
-            <a
+            {(isAccepted || isInProgress) && <a
               href={`tel:${technician.phone.replace(/\s+/g, "")}`}
               aria-label={`Call ${technician.name}`}
               title={`Call ${technician.phone}`}
               className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F3F4F6] text-[#09090B] transition hover:bg-[#09090B] hover:text-white"
             >
               <Phone className="h-4 w-4" />
-            </a>
+            </a>}
           </div>
 
           {/* Compact Tools & Address Strip */}

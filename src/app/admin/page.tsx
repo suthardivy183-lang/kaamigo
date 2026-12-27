@@ -31,6 +31,7 @@ import {
 } from "@/lib/format";
 import { JudgeQrCodeCard } from "@/components/admin/JudgeQrCodeCard";
 import { AdminLiveFeeds } from "@/components/admin/AdminLiveFeeds";
+import { PartnerApplications } from "@/components/admin/PartnerApplications";
 import { StatCard } from "@/components/prestigeui/stat-card";
 
 const HIGH_CANCEL_THRESHOLD = 3.0;
@@ -340,6 +341,8 @@ export default function ExpoCommandCenterPage() {
           </div>
         </section>
 
+        <PartnerApplications />
+
         {/* 2. Live Business Unit-Economics Strip (Prestige UI Odometer + Scrubbable Sparkline StatCards) */}
         <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard
@@ -457,7 +460,7 @@ export default function ExpoCommandCenterPage() {
                   href="/partner"
                   className="inline-flex items-center gap-1 rounded-lg bg-[#111827] px-2.5 py-1.5 font-bold text-white hover:bg-[#1F2937]"
                 >
-                  Ramesh Partner
+                  Partner app
                   <ExternalLink className="h-3 w-3" />
                 </Link>
               </div>
@@ -550,7 +553,7 @@ export default function ExpoCommandCenterPage() {
                                 <span>{tech.distance_km} km</span>
                                 <span className="inline-flex items-center gap-0.5 font-bold text-[#0F1115]">
                                   <Star className="h-3 w-3 fill-[#D97706] text-[#D97706]" />
-                                  {tech.rating.toFixed(1)}
+                                  {tech.rating ? tech.rating.toFixed(1) : "New"}
                                 </span>
                               </div>
                             </div>
@@ -621,7 +624,7 @@ export default function ExpoCommandCenterPage() {
                         </td>
 
                         <td className="px-4 py-3.5 text-right">
-                          <div className="inline-flex items-center gap-1">
+                          {tech.application ? <a href="#applications" className="text-xs font-bold text-crimson">Manage partner</a> : <div className="inline-flex items-center gap-1">
                             <button
                               type="button"
                               onClick={() => void checkInTechnician(tech.id)}
@@ -639,7 +642,7 @@ export default function ExpoCommandCenterPage() {
                             >
                               5s Exp
                             </button>
-                          </div>
+                          </div>}
                         </td>
                       </tr>
                     );

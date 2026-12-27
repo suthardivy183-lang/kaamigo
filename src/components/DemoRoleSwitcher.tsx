@@ -14,6 +14,7 @@ import {
   Zap,
 } from "lucide-react";
 import { useKaamigoStore } from "@/lib/store";
+import { usePartnerProfile } from "@/hooks/usePartnerProfile";
 import { getStatusMeta } from "@/lib/format";
 import { DiscreteDemoModePill } from "@/components/DiscreteDemoModePill";
 
@@ -44,6 +45,7 @@ function getCollapsedServerSnapshot(): boolean {
 export function DemoRoleSwitcher() {
   const pathname = usePathname();
   const { liveDemoPro, demoSettings, syncMode, isHydrated } = useKaamigoStore();
+  const { selected } = usePartnerProfile();
   const collapsed = useSyncExternalStore(
     subscribeCollapsed,
     getCollapsedSnapshot,
@@ -67,6 +69,7 @@ export function DemoRoleSwitcher() {
 
   // On /, /customer, and /partner, hide the dark developer bar so the consumer & partner apps stay 100% authentic,
   // exposing Expo controls solely via the tiny bottom-right ⚡ icon (or Shift + D).
+  if (pathname === "/partner/join") return null;
   if (isStealthRoute) {
     return <DiscreteDemoModePill />;
   }
@@ -75,7 +78,8 @@ export function DemoRoleSwitcher() {
     ? "Command Center"
     : "Launcher";
 
-  const proStatus = getStatusMeta(liveDemoPro.status);
+  const partner = selected ?? liveDemoPro;
+  const proStatus = getStatusMeta(partner.status);
 
   if (collapsed) {
     return (
@@ -106,8 +110,8 @@ export function DemoRoleSwitcher() {
     },
     {
       href: "/partner",
-      label: "Partner — Ramesh Patel",
-      shortLabel: "Partner (RP)",
+      label: "Partner app",
+      shortLabel: "Partner",
       icon: Wrench,
       active: pathname?.startsWith("/partner") ?? false,
       statusDot: proStatus.dotClass,
@@ -183,7 +187,7 @@ export function DemoRoleSwitcher() {
                   <span className="sm:hidden">{item.shortLabel}</span>
                   {item.statusDot && (
                     <span
-                      title={`Ramesh Patel: ${liveDemoPro.status}`}
+                      title={`${partner.name}: ${partner.status}`}
                       className={`h-2 w-2 shrink-0 rounded-full ring-1 ring-black/40 ${item.statusDot}`}
                     />
                   )}

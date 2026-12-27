@@ -1,5 +1,6 @@
 "use client";
 
+import { useKaamigoClock } from "@/lib/store";
 import React, { useState } from "react";
 import Image from "next/image";
 import {
@@ -32,6 +33,8 @@ export function IncomingJobPingCard({
 }: IncomingJobPingCardProps) {
   const [isPhotoZoomed, setIsPhotoZoomed] = useState(false);
 
+  const now = useKaamigoClock();
+  const seconds = booking.offer_expires_at ? Math.min(60, Math.max(0,Math.ceil((Date.parse(booking.offer_expires_at)-now)/1000))) : null;
   const tradeUpper = booking.trade.toUpperCase();
   const isUrgent = booking.lane === "URGENT";
 
@@ -50,10 +53,11 @@ export function IncomingJobPingCard({
           </span>
 
           <span className="font-mono text-xs font-bold text-slate-400">
-            #{booking.id}
+            {seconds === null ? "New" : `${seconds}s left`}
           </span>
         </div>
 
+        {booking.scheduled_slot && <p className="text-sm font-bold text-amber-300">{booking.scheduled_slot}</p>}
         {/* Customer Name + Tappable Issue Photo Thumbnail */}
         <div className="relative flex items-start justify-between gap-3 overflow-hidden rounded-2xl border border-emerald-400/25 bg-[#1F2937] p-3.5 shadow-[0_10px_28px_-12px_rgba(16,185,129,0.28)]">
           <div className="min-w-0 flex-1">
@@ -143,7 +147,7 @@ export function IncomingJobPingCard({
               label="Slide to accept job"
               pendingLabel="Accepting job…"
               doneLabel="Job accepted!"
-              disabled={isProcessing}
+              disabled={isProcessing || seconds === 0}
               className="w-full rounded-2xl border-emerald-400/35 bg-emerald-500/12"
             />
           </div>
@@ -151,7 +155,7 @@ export function IncomingJobPingCard({
           <div className="flex items-center justify-between px-1">
             <button
               type="button"
-              disabled={isProcessing}
+              disabled={isProcessing || seconds === 0}
               onClick={() => onAccept(booking.id)}
               className="inline-flex items-center gap-1.5 text-xs font-bold text-[#34D399] transition hover:text-emerald-200 disabled:opacity-50"
             >
@@ -160,7 +164,7 @@ export function IncomingJobPingCard({
             </button>
             <button
               type="button"
-              disabled={isProcessing}
+              disabled={isProcessing || seconds === 0}
               onClick={() => onDeclineOrMiss(booking.id)}
               className="px-2 py-1 text-xs font-semibold text-slate-400 transition hover:text-white disabled:opacity-50"
             >

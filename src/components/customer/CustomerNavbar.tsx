@@ -1,4 +1,5 @@
 "use client";
+import {AlertBell} from "@/components/Notifications";
 
 import React, { useState } from "react";
 import Link from "next/link";
@@ -7,6 +8,8 @@ import { TubelightNav } from "@/components/ui/tubelight-navbar";
 import { UserAccountMenu } from "@/components/auth/UserAccountMenu";
 
 interface CustomerNavbarProps {
+  address?: string;
+  onChoose?: () => void;
   activeSection: "book" | "bookings";
   activeWarrantyCount: number;
   totalBookingsCount: number;
@@ -15,6 +18,8 @@ interface CustomerNavbarProps {
 }
 
 export function CustomerNavbar({
+  address,
+  onChoose,
   activeSection,
   activeWarrantyCount,
   totalBookingsCount,
@@ -36,7 +41,7 @@ export function CustomerNavbar({
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#BE1E36] font-heading text-xs font-black tracking-tighter text-white shadow-xs">
               K
             </span>
-            <span className="hidden font-heading text-base font-extrabold tracking-tight text-[#09090B] min-[400px]:inline">
+            <span className="hidden font-heading text-base font-extrabold tracking-tight text-[#09090B] min-[520px]:inline">
               Kaamigo
             </span>
           </button>
@@ -67,13 +72,13 @@ export function CustomerNavbar({
           <div className="relative">
             <button
               type="button"
-              onClick={() => setIsLocationOpen((prev) => !prev)}
-              className="apple-glass-pill flex h-10 items-center gap-1 rounded-full px-2.5 text-xs font-semibold text-[#09090B] transition hover:bg-white sm:h-11 sm:gap-1.5 sm:px-3.5"
+              aria-label="Choose service location"
+              onClick={() => onChoose ? onChoose() : setIsLocationOpen(prev => !prev)}
+              className="apple-glass-pill flex h-10 items-center gap-1 rounded-full px-2 text-xs font-semibold text-[#09090B] transition hover:bg-white sm:h-11 sm:gap-1.5 sm:px-3.5"
             >
               <MapPin className="h-3.5 w-3.5 shrink-0 text-[#BE1E36]" />
-              <span className="sm:hidden">Adajan</span>
-              <span className="hidden sm:inline">Adajan, Surat</span>
-              <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[#52525B]" />
+              <span className="hidden max-w-[calc(100vw-340px)] truncate min-[365px]:inline min-[450px]:max-w-24 lg:max-w-48">{address || "Adajan"}</span>
+              <ChevronDown className="hidden h-3.5 w-3.5 shrink-0 text-[#52525B] min-[400px]:inline" />
             </button>
 
             {isLocationOpen && (
@@ -86,7 +91,7 @@ export function CustomerNavbar({
                   <div className="flex items-center justify-between rounded-xl bg-black/[0.04] p-2.5">
                     <div>
                       <div className="text-xs font-bold text-[#09090B]">
-                        Adajan, Surat
+                        {address}
                       </div>
                       <div className="text-[11px] text-[#52525B]">
                         3 km service zone
@@ -101,6 +106,7 @@ export function CustomerNavbar({
             )}
           </div>
 
+          <AlertBell />
           <button
             type="button"
             onClick={onOpenBookings}
@@ -117,7 +123,7 @@ export function CustomerNavbar({
             href="/partner"
             target="_blank"
             rel="noopener noreferrer"
-            className="apple-glass-pill hidden h-11 items-center gap-1.5 rounded-full px-4 text-xs font-semibold text-[#09090B] transition hover:bg-white md:inline-flex"
+            className="apple-glass-pill hidden h-11 items-center gap-1.5 rounded-full px-4 text-xs font-semibold text-[#09090B] transition hover:bg-white lg:inline-flex"
           >
             <span>Partner</span>
             <ArrowUpRight className="h-3.5 w-3.5 text-[#52525B]" />

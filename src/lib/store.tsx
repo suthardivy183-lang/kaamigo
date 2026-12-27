@@ -9,10 +9,16 @@ import React, {
   useRef,
   useState,
 } from "react";
+import { dispatchLocal, pinKey, sendCommand } from "@/lib/booking-client";
+import { available, type DispatchCommand, type DigitalBillPayload, type RequestDetails } from "@/lib/dispatch";
+import { jobPoint } from "@/lib/geo";
 import { createSeedSnapshot } from "@/data/seed";
+import { buildApplication, canWork, reviewApplication, type Applicant, type ApplicationInput } from "@/lib/onboarding";
+import type { ApplicationStatus } from "@/types/kaamigo";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import type {
   Booking,
+  QuickMessage,
   CustomerBookingDraft,
   DemoSettings,
   KaamigoDatabaseSnapshot,
@@ -39,6 +45,10 @@ const DEMO_SPEED_AVAILABILITY_MS = 30 * 1000; // 30 seconds for live Expo demo
 
 export type SyncMode = "supabase" | "local-broadcast";
 
+type ApplicationAction =
+  | { input: ApplicationInput; id?: string }
+  | { id: string; status: ApplicationStatus; reason?: string };
+
 interface BroadcastPayload {
   type: "SNAPSHOT_UPDATED";
   senderId: string;
@@ -58,15 +68,11 @@ export interface DeclinePingResult {
   putOnCooldown: boolean;
 }
 
-export interface DigitalBillPayload {
-  labor_amount: number;
-  parts_amount: number;
-  receipt_photo_url: string | null;
-  hardware_shop_name: string | null;
-  hardware_bill_no: string | null;
-}
+export type { DigitalBillPayload } from "@/lib/dispatch";
 
 export interface KaamigoStoreContextValue {
+  applicants: Applicant[];
+  saveApplication: (action: ApplicationAction) => Promise<Applicant>;
   technicians: Technician[];
   bookings: Booking[];
   walletTransactions: WalletTransaction[];
@@ -77,15 +83,16 @@ export interface KaamigoStoreContextValue {
   updateTechnician: (id: string, patch: Partial<Technician>) => Promise<void>;
   checkInTechnician: (id: string) => Promise<void>;
   setTechnicianOffline: (id: string) => Promise<void>;
-  createBooking: (booking: Booking) => Promise<void>;
-  updateBooking: (id: string, patch: Partial<Booking>) => Promise<void>;
-  acceptBooking: (bookingId: string) => Promise<void>;
-  declineOrMissBooking: (bookingId: string) => Promise<DeclinePingResult>;
+  createBooking: (details: RequestDetails) => Promise<string>;
+  acceptBooking: (bookingId: string, partner: string) => Promise<void>;
+  declineOrMissBooking: (bookingId: string, partner: string) => Promise<DeclinePingResult>;
   cancelBookingBeforeOtp: (bookingId: string) => Promise<void>;
   verifyStartOtpAndDeductFee: (
     bookingId: string,
+    partner: string,
     enteredOtp: string
   ) => Promise<StartOtpVerificationResult>;
+  sendSignal: (id:string, partner:string, kind:QuickMessage | "REWORK")=>Promise<void>;
   submitDigitalBill: (
     bookingId: string,
     bill: DigitalBillPayload
@@ -182,15 +189,15 @@ export function KaamigoProvider({ children }: { children: React.ReactNode }) {
   }, [snapshot]);
 
   const persistAndBroadcastLocal = useCallback(
-    (next: KaamigoDatabaseSnapshot) => {
-      snapshotRef.current = next;
-      setSnapshot(next);
+    (next: KaamigoDatabaseSnapshot, requireStorage = false) => {
       if (typeof window === "undefined") return;
       try {
         window.localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(next));
       } catch {
-        // Ignore storage write error
+        if (requireStorage) throw new Error("Could not save. Free browser storage or remove the photo and retry.");
       }
+      snapshotRef.current = next;
+      setSnapshot(next);
       if (channelRef.current) {
         const message: BroadcastPayload = {
           type: "SNAPSHOT_UPDATED",
@@ -330,21 +337,22 @@ export function KaamigoProvider({ children }: { children: React.ReactNode }) {
       bc.onmessage = (event: MessageEvent<BroadcastPayload>) => {
         const payload = event.data;
         if (
-          payload &&
+          !isSupabaseConfigured && payload &&
           payload.type === "SNAPSHOT_UPDATED" &&
           payload.senderId !== tabIdRef.current
         ) {
-          snapshotRef.current = payload.snapshot;
-          setSnapshot(payload.snapshot);
+          const latest = readLocalSnapshot();
+          snapshotRef.current = latest;
+          setSnapshot(latest);
         }
       };
       channelRef.current = bc;
     }
 
     const handleStorageEvent = (event: StorageEvent) => {
-      if (event.key === LOCAL_STORAGE_KEY && event.newValue) {
+      if (!isSupabaseConfigured && event.key === LOCAL_STORAGE_KEY && event.newValue) {
         try {
-          const parsed = JSON.parse(event.newValue) as KaamigoDatabaseSnapshot;
+          const parsed = readLocalSnapshot();
           snapshotRef.current = parsed;
           setSnapshot(parsed);
         } catch {
@@ -407,12 +415,14 @@ export function KaamigoProvider({ children }: { children: React.ReactNode }) {
             void supabase
               .from("technicians")
               .update({ status: "EXPIRED" })
-              .eq("id", id);
+              .eq("id", id).eq("status","AVAILABLE").lte("availability_expires_at",new Date(currentNow).toISOString());
           }
         } else {
+          const latest = readLocalSnapshot();
           persistAndBroadcastLocal({
-            ...current,
-            technicians: updatedTechnicians,
+            ...latest,
+            technicians: latest.technicians.map(t => t.status === "AVAILABLE" &&
+              Date.parse(t.availability_expires_at ?? "") <= currentNow ? {...t,status:"EXPIRED"} : t),
           });
         }
       }
@@ -421,9 +431,54 @@ export function KaamigoProvider({ children }: { children: React.ReactNode }) {
     return () => window.clearInterval(interval);
   }, [isHydrated, persistAndBroadcastLocal, syncMode]);
 
+  const saveApplication = useCallback(async (action: ApplicationAction) => {
+    const cloud = syncMode === "supabase" ? supabase : null;
+    if (isSupabaseConfigured && !cloud) {
+      throw new Error("The partner database is unavailable. Reconnect and reload before trying again.");
+    }
+    const current = cloud ? snapshotRef.current : readLocalSnapshot();
+    const previous = current.technicians.find(t => t.id === action.id);
+    let next: Applicant;
+    if ("input" in action) {
+      next = buildApplication(action.input, current.technicians, action.id);
+    } else {
+      if (!previous?.application) throw new Error("Application no longer available.");
+      if (action.status === "SUSPENDED" && (previous.status === "BUSY" || current.bookings.some(
+        b => b.technician_id === action.id && b.status !== "CANCELLED" && b.status !== "COMPLETED"
+      ))) throw new Error("Resolve outstanding jobs before suspending this partner.");
+      next = reviewApplication({ ...previous, application: previous.application }, action.status, action.reason);
+    }
+    if (cloud) {
+      const table = cloud.from("technicians");
+      const changes = "input" in action ? next : {
+        application: next.application, verified: next.verified,
+        status: next.status, availability_expires_at: null,
+      };
+      const query = previous?.application
+        ? table.update(changes).eq("id", next.id).eq("application->>status", previous.application.status)
+            .neq("status", "BUSY")
+        : table.insert(next);
+      const { error, data } = await query.select("id").maybeSingle();
+      if (error?.code === "23505") throw new Error("This mobile number is already registered.");
+      if (error) throw new Error("Could not save the application. Check the connection and Supabase onboarding migration.");
+      await loadFromSupabase();
+      if (!data) throw new Error("This profile changed. Review the latest details and try again.");
+    } else {
+      persistAndBroadcastLocal({
+        ...current,
+        technicians: previous
+          ? current.technicians.map(t => t.id === next.id ? next : t)
+          : [...current.technicians, next],
+      }, true);
+    }
+    return next;
+  }, [loadFromSupabase, persistAndBroadcastLocal, syncMode]);
+
   const updateTechnician = useCallback(
     async (id: string, patch: Partial<Technician>) => {
-      const current = snapshotRef.current;
+      const current = syncMode === "local-broadcast" ? readLocalSnapshot() : snapshotRef.current;
+      const target = current.technicians.find(t => t.id === id);
+      if (!target || !canWork(target) || (target.status === "BUSY" && patch.status)) return;
       const nextTechnicians = current.technicians.map((tech) =>
         tech.id === id ? { ...tech, ...patch } : tech
       );
@@ -433,14 +488,14 @@ export function KaamigoProvider({ children }: { children: React.ReactNode }) {
       };
 
       if (syncMode === "supabase" && supabase) {
-        setSnapshot(nextSnapshot);
-        snapshotRef.current = nextSnapshot;
-        await supabase.from("technicians").update(patch).eq("id", id);
+        const {error, data} = await supabase.from("technicians").update(patch).eq("id", id).neq("status","BUSY").select("id").maybeSingle();
+        if (error || !data) throw new Error("Could not update duty status. Refresh and try again.");
+        await loadFromSupabase();
       } else {
         persistAndBroadcastLocal(nextSnapshot);
       }
     },
-    [persistAndBroadcastLocal, syncMode]
+    [loadFromSupabase, persistAndBroadcastLocal, syncMode]
   );
 
   const checkInTechnician = useCallback(
@@ -468,340 +523,75 @@ export function KaamigoProvider({ children }: { children: React.ReactNode }) {
     [updateTechnician]
   );
 
-  const createBooking = useCallback(
-    async (booking: Booking) => {
-      const current = snapshotRef.current;
-      const nextSnapshot: KaamigoDatabaseSnapshot = {
-        ...current,
-        bookings: [booking, ...current.bookings],
-      };
+  const dispatch = useCallback(async (cmd: DispatchCommand) => {
+    if (!isSupabaseConfigured) {
+      return dispatchLocal(cmd, readLocalSnapshot, state => persistAndBroadcastLocal(state, true));
+    }
+    if (syncMode !== "supabase") throw new Error("Booking database unavailable. Reconnect and reload.");
+    try {
+      const result = await sendCommand(cmd);
+      if (result.pin) localStorage.setItem(pinKey(result.id), result.pin);
+      return result;
+    } finally {
+      await loadFromSupabase();
+    }
+  }, [loadFromSupabase, persistAndBroadcastLocal, syncMode]);
 
-      if (syncMode === "supabase" && supabase) {
-        setSnapshot(nextSnapshot);
-        snapshotRef.current = nextSnapshot;
-        await supabase.from("bookings").insert(booking);
-      } else {
-        persistAndBroadcastLocal(nextSnapshot);
-      }
-    },
-    [persistAndBroadcastLocal, syncMode]
-  );
-
-  const updateBooking = useCallback(
-    async (id: string, patch: Partial<Booking>) => {
-      const current = snapshotRef.current;
-      const nextBookings = current.bookings.map((b) =>
-        b.id === id ? { ...b, ...patch } : b
-      );
-      const nextSnapshot: KaamigoDatabaseSnapshot = {
-        ...current,
-        bookings: nextBookings,
-      };
-
-      if (syncMode === "supabase" && supabase) {
-        setSnapshot(nextSnapshot);
-        snapshotRef.current = nextSnapshot;
-        await supabase.from("bookings").update(patch).eq("id", id);
-      } else {
-        persistAndBroadcastLocal(nextSnapshot);
-      }
-    },
-    [persistAndBroadcastLocal, syncMode]
-  );
-
-  const acceptBooking = useCallback(
-    async (bookingId: string) => {
-      const current = snapshotRef.current;
-      const targetBooking = current.bookings.find((b) => b.id === bookingId);
-      if (!targetBooking) return;
-
-      const nextBookings = current.bookings.map((b) =>
-        b.id === bookingId ? { ...b, status: "ACCEPTED" as const } : b
-      );
-      const nextTechnicians = current.technicians.map((t) =>
-        t.id === targetBooking.technician_id
-          ? { ...t, status: "BUSY" as const }
-          : t
-      );
-
-      const nextSnapshot: KaamigoDatabaseSnapshot = {
-        ...current,
-        bookings: nextBookings,
-        technicians: nextTechnicians,
-      };
-
-      if (syncMode === "supabase" && supabase) {
-        setSnapshot(nextSnapshot);
-        snapshotRef.current = nextSnapshot;
-        await Promise.all([
-          supabase
-            .from("bookings")
-            .update({ status: "ACCEPTED" })
-            .eq("id", bookingId),
-          targetBooking.technician_id
-            ? supabase
-                .from("technicians")
-                .update({ status: "BUSY" })
-                .eq("id", targetBooking.technician_id)
-            : Promise.resolve(),
-        ]);
-      } else {
-        persistAndBroadcastLocal(nextSnapshot);
-      }
-    },
-    [persistAndBroadcastLocal, syncMode]
-  );
-
-  const declineOrMissBooking = useCallback(
-    async (bookingId: string): Promise<DeclinePingResult> => {
-      const current = snapshotRef.current;
-      const targetBooking = current.bookings.find((b) => b.id === bookingId);
-      if (!targetBooking) {
-        return { missedPings: 0, putOnCooldown: false };
-      }
-
-      const tech = current.technicians.find(
-        (t) => t.id === targetBooking.technician_id
-      );
-      const nextMissedPings = (tech?.missed_pings ?? 0) + 1;
-      const putOnCooldown = nextMissedPings >= 2;
-
-      const nextBookings = current.bookings.map((b) =>
-        b.id === bookingId ? { ...b, status: "CANCELLED" as const } : b
-      );
-
-      const nextTechnicians = current.technicians.map((t) => {
-        if (t.id !== targetBooking.technician_id) return t;
-        return {
-          ...t,
-          missed_pings: nextMissedPings,
-          status: putOnCooldown ? ("OFFLINE" as const) : t.status,
-          availability_expires_at: putOnCooldown
-            ? null
-            : t.availability_expires_at,
-        };
+  // Multiple tabs may observe the same deadline. The transition checks the
+  // offered technician again inside the transaction before moving the request.
+  useEffect(() => {
+    if (!isHydrated) return;
+    let pending = false;
+    const sweep = async () => {
+      if (pending || document.visibilityState === "hidden") return;
+      const { bookings, technicians } = snapshotRef.current;
+      const now = Date.now();
+      const due = bookings.filter(b => {
+        if (b.status !== "REQUESTED" || !b.technician_id || !b.offer_expires_at) return false;
+        const pro = technicians.find(t => t.id === b.technician_id);
+        return Date.parse(b.offer_expires_at) <= now || !pro || !available(pro, jobPoint(b), now);
       });
+      pending = true;
+      try {
+        for (const b of due) {
+          await dispatch({action:"expire", id:b.id, partner:b.technician_id!});
+        }
+      } catch (error) {
+        console.warn("Offer refresh pending", error);
+      } finally { pending = false; }
+    };
+    const timer = window.setInterval(sweep, 1000);
+    window.addEventListener("focus",sweep);
+    return () => { window.clearInterval(timer); window.removeEventListener("focus",sweep); };
+  }, [dispatch,isHydrated]);
 
-      const nextSnapshot: KaamigoDatabaseSnapshot = {
-        ...current,
-        bookings: nextBookings,
-        technicians: nextTechnicians,
-      };
+  const createBooking = useCallback(async (details: RequestDetails) => {
+    const result = await dispatch({action:"request",details});
+    return result.id;
+  }, [dispatch]);
 
-      if (syncMode === "supabase" && supabase) {
-        setSnapshot(nextSnapshot);
-        snapshotRef.current = nextSnapshot;
-        await Promise.all([
-          supabase
-            .from("bookings")
-            .update({ status: "CANCELLED" })
-            .eq("id", bookingId),
-          tech
-            ? supabase
-                .from("technicians")
-                .update({
-                  missed_pings: nextMissedPings,
-                  ...(putOnCooldown
-                    ? { status: "OFFLINE", availability_expires_at: null }
-                    : {}),
-                })
-                .eq("id", tech.id)
-            : Promise.resolve(),
-        ]);
-      } else {
-        persistAndBroadcastLocal(nextSnapshot);
-      }
+  const acceptBooking = useCallback(async (id: string, partner: string) => {
+    await dispatch({action:"accept",id,partner});
+  }, [dispatch]);
 
-      return { missedPings: nextMissedPings, putOnCooldown };
-    },
-    [persistAndBroadcastLocal, syncMode]
-  );
+  const declineOrMissBooking = useCallback(async (id:string, partner:string) => {
+    const {missedPings = 0} = await dispatch({action:"decline",id,partner});
+    return { missedPings, putOnCooldown:missedPings >= 2 };
+  }, [dispatch]);
 
-  const cancelBookingBeforeOtp = useCallback(
-    async (bookingId: string) => {
-      const current = snapshotRef.current;
-      const targetBooking = current.bookings.find((b) => b.id === bookingId);
-      if (!targetBooking) return;
+  const cancelBookingBeforeOtp = useCallback(async (id:string) => {
+    await dispatch({action:"cancel",id});
+  }, [dispatch]);
 
-      const durationMs = current.demo_settings.demo_speed_mode
-        ? DEMO_SPEED_AVAILABILITY_MS
-        : REAL_AVAILABILITY_MS;
-      const fallbackExpiresIso = new Date(Date.now() + durationMs).toISOString();
-
-      const nextBookings = current.bookings.map((b) =>
-        b.id === bookingId
-          ? { ...b, status: "CANCELLED" as const, wallet_deducted: false }
-          : b
-      );
-
-      let restoredExpiresIso: string | null = null;
-      const nextTechnicians = current.technicians.map((t) => {
-        if (t.id !== targetBooking.technician_id) return t;
-        const hasValidFutureWindow =
-          t.availability_expires_at !== null &&
-          new Date(t.availability_expires_at).getTime() > Date.now() + 5000;
-        restoredExpiresIso = hasValidFutureWindow
-          ? t.availability_expires_at
-          : fallbackExpiresIso;
-        return {
-          ...t,
-          status: "AVAILABLE" as const,
-          availability_expires_at: restoredExpiresIso,
-        };
-      });
-
-      const nextSnapshot: KaamigoDatabaseSnapshot = {
-        ...current,
-        bookings: nextBookings,
-        technicians: nextTechnicians,
-      };
-
-      if (syncMode === "supabase" && supabase) {
-        setSnapshot(nextSnapshot);
-        snapshotRef.current = nextSnapshot;
-        await Promise.all([
-          supabase
-            .from("bookings")
-            .update({ status: "CANCELLED", wallet_deducted: false })
-            .eq("id", bookingId),
-          targetBooking.technician_id
-            ? supabase
-                .from("technicians")
-                .update({
-                  status: "AVAILABLE",
-                  availability_expires_at:
-                    restoredExpiresIso ?? fallbackExpiresIso,
-                })
-                .eq("id", targetBooking.technician_id)
-            : Promise.resolve(),
-        ]);
-      } else {
-        persistAndBroadcastLocal(nextSnapshot);
-      }
-    },
-    [persistAndBroadcastLocal, syncMode]
-  );
-
-  const verifyStartOtpAndDeductFee = useCallback(
-    async (
-      bookingId: string,
-      enteredOtp: string
-    ): Promise<StartOtpVerificationResult> => {
-      const current = snapshotRef.current;
-      const targetBooking = current.bookings.find((b) => b.id === bookingId);
-      if (!targetBooking) {
-        return { ok: false, error: "Booking not found." };
-      }
-
-      const cleanOtp = enteredOtp.replace(/\D/g, "").trim();
-      if (cleanOtp !== targetBooking.start_otp) {
-        return {
-          ok: false,
-          error:
-            "Incorrect 4-digit Start OTP. Enter the code displayed on the Customer App.",
-        };
-      }
-
-      const tech = current.technicians.find(
-        (t) => t.id === targetBooking.technician_id
-      );
-      if (!tech) {
-        return { ok: false, error: "Assigned technician not found." };
-      }
-
-      if (targetBooking.wallet_deducted) {
-        return {
-          ok: true,
-          previousBalance: tech.wallet_balance,
-          newBalance: tech.wallet_balance,
-          deductedAmount: 0,
-        };
-      }
-
-      const fee = targetBooking.platform_fee_tech || 30;
-      if (tech.wallet_balance < fee) {
-        return {
-          ok: false,
-          error: `Wallet balance (₹${tech.wallet_balance}) is below ₹${fee}. Recharge wallet via UPI first.`,
-        };
-      }
-
-      const previousBalance = tech.wallet_balance;
-      const newBalance = previousBalance - fee;
-      const nowIso = new Date().toISOString();
-
-      const walletTx: WalletTransaction = {
-        id: `wtx-${Date.now().toString(36)}-${bookingId.toLowerCase()}`,
-        technician_id: tech.id,
-        booking_id: bookingId,
-        amount: -fee,
-        balance_after: newBalance,
-        description: `Flat ₹${fee} job fee deducted (Start OTP verified) — 0% labor cut`,
-        created_at: nowIso,
-      };
-
-      const nextBookings = current.bookings.map((b) =>
-        b.id === bookingId
-          ? {
-              ...b,
-              status: "IN_PROGRESS" as const,
-              otp_verified_at: nowIso,
-              wallet_deducted: true,
-            }
-          : b
-      );
-
-      const nextTechnicians = current.technicians.map((t) =>
-        t.id === tech.id
-          ? {
-              ...t,
-              status: "BUSY" as const,
-              wallet_balance: newBalance,
-            }
-          : t
-      );
-
-      const nextSnapshot: KaamigoDatabaseSnapshot = {
-        ...current,
-        bookings: nextBookings,
-        technicians: nextTechnicians,
-        wallet_transactions: [walletTx, ...current.wallet_transactions],
-      };
-
-      if (syncMode === "supabase" && supabase) {
-        setSnapshot(nextSnapshot);
-        snapshotRef.current = nextSnapshot;
-        await Promise.all([
-          supabase
-            .from("bookings")
-            .update({
-              status: "IN_PROGRESS",
-              otp_verified_at: nowIso,
-              wallet_deducted: true,
-            })
-            .eq("id", bookingId),
-          supabase
-            .from("technicians")
-            .update({
-              status: "BUSY",
-              wallet_balance: newBalance,
-            })
-            .eq("id", tech.id),
-          supabase.from("wallet_transactions").insert(walletTx),
-        ]);
-      } else {
-        persistAndBroadcastLocal(nextSnapshot);
-      }
-
-      return {
-        ok: true,
-        previousBalance,
-        newBalance,
-        deductedAmount: fee,
-      };
-    },
-    [persistAndBroadcastLocal, syncMode]
-  );
+  const verifyStartOtpAndDeductFee = useCallback(async (id:string,partner:string,pin:string) => {
+    try {
+      const { previousBalance } = await dispatch({action:"start",id,partner,pin});
+      if (previousBalance === undefined) throw new Error("Could not confirm the start fee.");
+      return { ok:true, previousBalance, newBalance:previousBalance - 30, deductedAmount:30 };
+    } catch (err) {
+      return { ok:false, error:err instanceof Error ? err.message : "Could not start the job." };
+    }
+  }, [dispatch]);
 
   const recordWalletTransaction = useCallback(
     async (
@@ -810,7 +600,7 @@ export function KaamigoProvider({ children }: { children: React.ReactNode }) {
         created_at?: string;
       }
     ) => {
-      const current = snapshotRef.current;
+      const current = syncMode === "local-broadcast" ? readLocalSnapshot() : snapshotRef.current;
       const tx: WalletTransaction = {
         id: txInput.id ?? `wtx-${Date.now().toString(36)}`,
         created_at: txInput.created_at ?? new Date().toISOString(),
@@ -850,7 +640,7 @@ export function KaamigoProvider({ children }: { children: React.ReactNode }) {
 
   const setDemoSpeedMode = useCallback(
     async (enabled: boolean) => {
-      const current = snapshotRef.current;
+      const current = syncMode === "local-broadcast" ? readLocalSnapshot() : snapshotRef.current;
       const nextSettings: DemoSettings = {
         ...current.demo_settings,
         id: 1,
@@ -875,130 +665,25 @@ export function KaamigoProvider({ children }: { children: React.ReactNode }) {
     [persistAndBroadcastLocal, syncMode]
   );
 
-  const submitDigitalBill = useCallback(
-    async (bookingId: string, bill: DigitalBillPayload) => {
-      const current = snapshotRef.current;
-      const patch: Partial<Booking> = {
-        status: "BILLED",
-        labor_amount: Math.max(0, Math.round(bill.labor_amount)),
-        parts_amount: Math.max(0, Math.round(bill.parts_amount)),
-        receipt_photo_url: bill.receipt_photo_url,
-        hardware_shop_name: bill.hardware_shop_name,
-        hardware_bill_no: bill.hardware_bill_no,
-      };
+  const sendSignal = useCallback(async (id:string, partner:string, kind:QuickMessage | "REWORK") => {
+    await dispatch({action:"signal",id,partner,kind});
+  }, [dispatch]);
 
-      const nextBookings = current.bookings.map((b) =>
-        b.id === bookingId ? { ...b, ...patch } : b
-      );
-      const nextSnapshot: KaamigoDatabaseSnapshot = {
-        ...current,
-        bookings: nextBookings,
-      };
+  const submitDigitalBill = useCallback(async (id:string, bill: DigitalBillPayload) => {
+    const partner = snapshotRef.current.bookings.find(b=>b.id===id)?.technician_id;
+    if (!partner) throw new Error("Booking no longer available.");
+    await dispatch({action:"bill",id,partner,bill});
+  }, [dispatch]);
 
-      if (syncMode === "supabase" && supabase) {
-        setSnapshot(nextSnapshot);
-        snapshotRef.current = nextSnapshot;
-        await supabase.from("bookings").update(patch).eq("id", bookingId);
-      } else {
-        persistAndBroadcastLocal(nextSnapshot);
-      }
-    },
-    [persistAndBroadcastLocal, syncMode]
-  );
-
-  const completeBookingPayment = useCallback(
-    async (bookingId: string, paymentMethod: "UPI" | "CASH") => {
-      const current = snapshotRef.current;
-      const targetBooking = current.bookings.find((b) => b.id === bookingId);
-      if (!targetBooking) return;
-
-      const FIFTEEN_DAYS_MS = 15 * 24 * 60 * 60 * 1000;
-      const warrantyExpiresIso = new Date(
-        Date.now() + FIFTEEN_DAYS_MS
-      ).toISOString();
-
-      const durationMs = current.demo_settings.demo_speed_mode
-        ? DEMO_SPEED_AVAILABILITY_MS
-        : REAL_AVAILABILITY_MS;
-      const fallbackExpiresIso = new Date(Date.now() + durationMs).toISOString();
-
-      const nextBookings = current.bookings.map((b) =>
-        b.id === bookingId
-          ? {
-              ...b,
-              status: "COMPLETED" as const,
-              payment_method: paymentMethod,
-              warranty_expires_at: warrantyExpiresIso,
-            }
-          : b
-      );
-
-      let restoredExpiresIso: string | null = null;
-      let nextCompletedJobs: number | null = null;
-
-      const nextTechnicians = current.technicians.map((t) => {
-        if (t.id !== targetBooking.technician_id) return t;
-        const hasValidFutureWindow =
-          t.availability_expires_at !== null &&
-          new Date(t.availability_expires_at).getTime() > Date.now() + 5000;
-        restoredExpiresIso = hasValidFutureWindow
-          ? t.availability_expires_at
-          : fallbackExpiresIso;
-        nextCompletedJobs =
-          targetBooking.status === "COMPLETED"
-            ? t.completed_jobs
-            : t.completed_jobs + 1;
-
-        return {
-          ...t,
-          status: "AVAILABLE" as const,
-          availability_expires_at: restoredExpiresIso,
-          completed_jobs: nextCompletedJobs,
-        };
-      });
-
-      const nextSnapshot: KaamigoDatabaseSnapshot = {
-        ...current,
-        bookings: nextBookings,
-        technicians: nextTechnicians,
-      };
-
-      if (syncMode === "supabase" && supabase) {
-        setSnapshot(nextSnapshot);
-        snapshotRef.current = nextSnapshot;
-        await Promise.all([
-          supabase
-            .from("bookings")
-            .update({
-              status: "COMPLETED",
-              payment_method: paymentMethod,
-              warranty_expires_at: warrantyExpiresIso,
-            })
-            .eq("id", bookingId),
-          targetBooking.technician_id
-            ? supabase
-                .from("technicians")
-                .update({
-                  status: "AVAILABLE",
-                  availability_expires_at:
-                    restoredExpiresIso ?? fallbackExpiresIso,
-                  ...(nextCompletedJobs !== null
-                    ? { completed_jobs: nextCompletedJobs }
-                    : {}),
-                })
-                .eq("id", targetBooking.technician_id)
-            : Promise.resolve(),
-        ]);
-      } else {
-        persistAndBroadcastLocal(nextSnapshot);
-      }
-    },
-    [persistAndBroadcastLocal, syncMode]
-  );
+  const completeBookingPayment = useCallback(async (id:string, method:"UPI" | "CASH") => {
+    const partner = snapshotRef.current.bookings.find(b=>b.id===id)?.technician_id;
+    if (!partner) throw new Error("Booking no longer available.");
+    await dispatch({action:"pay",id,partner,method});
+  }, [dispatch]);
 
   const submitBookingRating = useCallback(
     async (bookingId: string, rating: number, review: string) => {
-      const current = snapshotRef.current;
+      const current = syncMode === "local-broadcast" ? readLocalSnapshot() : snapshotRef.current;
       const clampedRating = Math.min(5, Math.max(1, Math.round(rating)));
       const trimmedReview = review.trim();
 
@@ -1066,7 +751,7 @@ export function KaamigoProvider({ children }: { children: React.ReactNode }) {
 
   const triggerGhostExpiryCountdown = useCallback(
     async (techId?: string): Promise<Technician | null> => {
-      const current = snapshotRef.current;
+      const current = syncMode === "local-broadcast" ? readLocalSnapshot() : snapshotRef.current;
       let target: Technician | undefined;
 
       if (techId) {
@@ -1089,7 +774,7 @@ export function KaamigoProvider({ children }: { children: React.ReactNode }) {
           current.technicians[0];
       }
 
-      if (!target) return null;
+      if (!target || !canWork(target) || target.status === "BUSY") return null;
 
       // 5.4s so the live 1-second ticker visibly counts 00:05 -> 00:04 -> ... -> 00:00 -> EXPIRED
       const expiresIso = new Date(Date.now() + 5400).toISOString();
@@ -1104,11 +789,24 @@ export function KaamigoProvider({ children }: { children: React.ReactNode }) {
         availability_expires_at: expiresIso,
       };
     },
-    [updateTechnician]
+    [syncMode, updateTechnician]
   );
 
   const resetDemoData = useCallback(async () => {
     const fresh = createSeedSnapshot(Date.now());
+    const resetFields = {
+      status: "OFFLINE" as const,
+      availability_expires_at: null,
+      wallet_balance: 0,
+      completed_jobs: 0,
+      missed_pings: 0,
+      cancellation_rate: 0,
+      rating: 0,
+    };
+    const partners = snapshotRef.current.technicians
+      .filter(t => t.application)
+      .map(t => ({ ...t, ...resetFields }));
+    fresh.technicians.push(...partners);
     resetCustomerDraft();
 
     if (syncMode === "supabase" && supabase) {
@@ -1117,7 +815,8 @@ export function KaamigoProvider({ children }: { children: React.ReactNode }) {
       await supabase.from("wallet_transactions").delete().neq("id", "");
       await supabase.from("bookings").delete().neq("id", "");
       await Promise.all([
-        supabase.from("technicians").upsert(fresh.technicians),
+        supabase.from("technicians").upsert(fresh.technicians.filter(t => !t.application)),
+        supabase.from("technicians").update(resetFields).not("application", "is", null),
         supabase.from("wallet_transactions").upsert(fresh.wallet_transactions),
         supabase
           .from("demo_settings")
@@ -1137,7 +836,9 @@ export function KaamigoProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo<KaamigoStoreContextValue>(
     () => ({
-      technicians: snapshot.technicians,
+      technicians: snapshot.technicians.filter(canWork),
+      applicants: snapshot.technicians.filter((t): t is Applicant => !!t.application),
+      saveApplication,
       bookings: snapshot.bookings,
       walletTransactions: snapshot.wallet_transactions,
       demoSettings: snapshot.demo_settings,
@@ -1148,11 +849,11 @@ export function KaamigoProvider({ children }: { children: React.ReactNode }) {
       checkInTechnician,
       setTechnicianOffline,
       createBooking,
-      updateBooking,
       acceptBooking,
       declineOrMissBooking,
       cancelBookingBeforeOtp,
       verifyStartOtpAndDeductFee,
+      sendSignal,
       submitDigitalBill,
       completeBookingPayment,
       submitBookingRating,
@@ -1166,6 +867,7 @@ export function KaamigoProvider({ children }: { children: React.ReactNode }) {
     }),
     [
       snapshot,
+      saveApplication,
       liveDemoPro,
       syncMode,
       isHydrated,
@@ -1173,11 +875,11 @@ export function KaamigoProvider({ children }: { children: React.ReactNode }) {
       checkInTechnician,
       setTechnicianOffline,
       createBooking,
-      updateBooking,
       acceptBooking,
       declineOrMissBooking,
       cancelBookingBeforeOtp,
       verifyStartOtpAndDeductFee,
+      sendSignal,
       submitDigitalBill,
       completeBookingPayment,
       submitBookingRating,

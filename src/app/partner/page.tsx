@@ -1,7 +1,15 @@
 "use client";
+import {NotificationHub, AlertBell} from "@/components/Notifications";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
+import { LocationPicker } from "@/components/LocationPicker";
+import { jobPoint, withDistance, distance } from "@/lib/geo";
+import { ADAJAN_CENTER } from "@/data/seed";
+import { usePartnerProfile } from "@/hooks/usePartnerProfile";
+import type { Technician } from "@/types/kaamigo";
+import { PartnerOnboarding } from "@/components/partner/PartnerOnboarding";
 import { ShieldCheck, Wallet, X } from "lucide-react";
 import { useKaamigoClock, useKaamigoStore } from "@/lib/store";
 import { formatINR } from "@/lib/format";
@@ -35,13 +43,22 @@ interface PartnerNoticeToast {
 }
 
 export default function PartnerAppPage() {
+  const { liveDemoPro, isHydrated } = useKaamigoStore();
+  const { selected } = usePartnerProfile();
+  if (!isHydrated) return <div className="min-h-dvh bg-partner-bg" />;
+  if (selected && selected.application.status !== "ACTIVE") return <PartnerOnboarding />;
+  const partner = selected ?? liveDemoPro;
+  return <PartnerDashboard key={partner.id} partner={partner} />;
+}
+
+function PartnerDashboard({ partner }: { partner: Technician }) {
   const {
-    liveDemoPro,
     walletTransactions,
     bookings,
     demoSettings,
     isHydrated,
     checkInTechnician,
+    updateTechnician,
     setTechnicianOffline,
     acceptBooking,
     declineOrMissBooking,
@@ -51,6 +68,7 @@ export default function PartnerAppPage() {
   } = useKaamigoStore();
   const nowMs = useKaamigoClock();
 
+  const [choosingLocation,setChoosingLocation] = useState(false);
   const [isWalletOpen, setIsWalletOpen] = useState(false);
   const [walletPulse, setWalletPulse] = useState(false);
   const [isProcessingPing, setIsProcessingPing] = useState(false);
@@ -68,34 +86,34 @@ export default function PartnerAppPage() {
 
   const proTransactions = useMemo(
     () =>
-      walletTransactions.filter((tx) => tx.technician_id === liveDemoPro.id),
-    [liveDemoPro.id, walletTransactions]
+      walletTransactions.filter((tx) => tx.technician_id === partner.id),
+    [partner.id, walletTransactions]
   );
 
   const incomingRequestedBooking = useMemo(
     () =>
       bookings.find(
         (b) =>
-          b.technician_id === liveDemoPro.id && b.status === "REQUESTED"
+          b.technician_id === partner.id && b.status === "REQUESTED"
       ) ?? null,
-    [bookings, liveDemoPro.id]
+    [bookings, partner.id]
   );
 
   const activeAcceptedOrRunningBooking = useMemo(
     () =>
       bookings.find(
         (b) =>
-          b.technician_id === liveDemoPro.id &&
+          b.technician_id === partner.id &&
           (b.status === "ACCEPTED" ||
             b.status === "IN_PROGRESS" ||
             b.status === "BILLED")
       ) ?? null,
-    [bookings, liveDemoPro.id]
+    [bookings, partner.id]
   );
 
   const completedTodayStats = useMemo(() => {
     const completed = bookings.filter(
-      (b) => b.technician_id === liveDemoPro.id && b.status === "COMPLETED"
+      (b) => b.technician_id === partner.id && b.status === "COMPLETED"
     );
     return {
       count: completed.length,
@@ -104,16 +122,16 @@ export default function PartnerAppPage() {
         0
       ),
     };
-  }, [bookings, liveDemoPro.id]);
+  }, [bookings, partner.id]);
 
   const celebratedCompletedBooking = useMemo(() => {
     const latestCompleted = bookings.find(
-      (b) => b.technician_id === liveDemoPro.id && b.status === "COMPLETED"
+      (b) => b.technician_id === partner.id && b.status === "COMPLETED"
     );
     if (!latestCompleted) return null;
     if (dismissedCompletedIds.includes(latestCompleted.id)) return null;
     return latestCompleted;
-  }, [bookings, dismissedCompletedIds, liveDemoPro.id]);
+  }, [bookings, dismissedCompletedIds, partner.id]);
 
   const pushNotice = useCallback(
     (tone: PartnerNoticeToast["tone"], title: string, message: string) => {
@@ -147,7 +165,7 @@ export default function PartnerAppPage() {
     const nextMap = new Map<string, string>();
 
     for (const b of bookings) {
-      if (b.technician_id !== liveDemoPro.id) continue;
+      if (b.technician_id !== partner.id) continue;
       nextMap.set(b.id, b.status);
 
       const prevStatus = prevMap.get(b.id);
@@ -161,7 +179,7 @@ export default function PartnerAppPage() {
             "emerald",
             `Cancelled before PIN · ₹0 Deducted`,
             `${b.customer_name} cancelled #${b.id}. Wallet stays ${formatINR(
-              liveDemoPro.wallet_balance
+              partner.wallet_balance
             )} & you're back ONLINE.`
           );
         });
@@ -181,45 +199,45 @@ export default function PartnerAppPage() {
     bookings,
     incomingRequestedBooking,
     isHydrated,
-    liveDemoPro.id,
-    liveDemoPro.wallet_balance,
+    partner.id,
+    partner.wallet_balance,
     pushNotice,
   ]);
 
   const handleToggleOnline = useCallback(async () => {
-    if (liveDemoPro.status === "BUSY") return;
-    if (liveDemoPro.status === "AVAILABLE") {
-      await setTechnicianOffline(liveDemoPro.id);
+    if (partner.status === "BUSY") return;
+    if (partner.status === "AVAILABLE") {
+      await setTechnicianOffline(partner.id);
       return;
     }
-    if (liveDemoPro.wallet_balance < 30) {
+    if (partner.wallet_balance < 30) {
       setIsWalletOpen(true);
       return;
     }
-    await checkInTechnician(liveDemoPro.id);
+    await checkInTechnician(partner.id);
   }, [
     checkInTechnician,
-    liveDemoPro.id,
-    liveDemoPro.status,
-    liveDemoPro.wallet_balance,
+    partner.id,
+    partner.status,
+    partner.wallet_balance,
     setTechnicianOffline,
   ]);
 
   const handleGoOnlineOrRenew = useCallback(async () => {
-    if (liveDemoPro.wallet_balance < 30) {
+    if (partner.wallet_balance < 30) {
       setIsWalletOpen(true);
       return;
     }
-    await checkInTechnician(liveDemoPro.id);
+    await checkInTechnician(partner.id);
     pushNotice(
       "emerald",
       "Duty Window Active",
-      "You're live in Adajan (0–3 km) for incoming electrical jobs."
+      "You’re available for matching jobs within 3 km."
     );
   }, [
     checkInTechnician,
-    liveDemoPro.id,
-    liveDemoPro.wallet_balance,
+    partner.id,
+    partner.wallet_balance,
     pushNotice,
   ]);
 
@@ -227,18 +245,21 @@ export default function PartnerAppPage() {
     async (bookingId: string) => {
       setIsProcessingPing(true);
       setNoticeToast(null);
-      await acceptBooking(bookingId);
-      setIsProcessingPing(false);
+      try {
+        await acceptBooking(bookingId, partner.id);
+      } catch (error) {
+        pushNotice("amber","Couldn’t accept job", (error as Error).message);
+      } finally { setIsProcessingPing(false); }
     },
-    [acceptBooking]
+    [acceptBooking, partner.id,pushNotice]
   );
 
   const handleDeclinePing = useCallback(
     async (bookingId: string) => {
       setIsProcessingPing(true);
       prevBookingStatusRef.current.set(bookingId, "CANCELLED");
-      const result = await declineOrMissBooking(bookingId);
-      setIsProcessingPing(false);
+      try {
+      const result = await declineOrMissBooking(bookingId, partner.id);
 
       if (result.putOnCooldown) {
         pushNotice(
@@ -247,13 +268,16 @@ export default function PartnerAppPage() {
           "Tap GO ONLINE whenever you're ready to receive jobs again."
         );
       }
+      } catch (error) {
+        pushNotice("amber","Couldn’t decline job", (error as Error).message);
+      } finally { setIsProcessingPing(false); }
     },
-    [declineOrMissBooking, pushNotice]
+    [declineOrMissBooking, partner.id, pushNotice]
   );
 
   const handleVerifyOtp = useCallback(
     async (bookingId: string, otp: string) => {
-      const result = await verifyStartOtpAndDeductFee(bookingId, otp);
+      const result = await verifyStartOtpAndDeductFee(bookingId, partner.id, otp);
       if (
         result.ok &&
         result.previousBalance !== undefined &&
@@ -276,7 +300,7 @@ export default function PartnerAppPage() {
       }
       return result;
     },
-    [triggerWalletPulse, verifyStartOtpAndDeductFee]
+    [triggerWalletPulse, partner.id, verifyStartOtpAndDeductFee]
   );
 
   const handleSendBill = useCallback(
@@ -284,11 +308,12 @@ export default function PartnerAppPage() {
       bookingId: string,
       bill: Parameters<typeof submitDigitalBill>[1]
     ) => {
-      await submitDigitalBill(bookingId, bill);
+      try { await submitDigitalBill(bookingId, bill); }
+      catch(error){pushNotice("amber","Bill could not be sent",error instanceof Error?error.message:"Try again.");return;}
       pushNotice(
         "emerald",
         `Digital Bill Sent (#${bookingId})`,
-        "Customer received the itemized receipt on their app."
+        "The receipt is available in the customer’s booking."
       );
     },
     [pushNotice, submitDigitalBill]
@@ -296,9 +321,9 @@ export default function PartnerAppPage() {
 
   const handleUpiRecharge = useCallback(
     async (amount: number) => {
-      const nextBalance = liveDemoPro.wallet_balance + amount;
+      const nextBalance = partner.wallet_balance + amount;
       await recordWalletTransaction({
-        technician_id: liveDemoPro.id,
+        technician_id: partner.id,
         booking_id: null,
         amount,
         balance_after: nextBalance,
@@ -307,8 +332,8 @@ export default function PartnerAppPage() {
       triggerWalletPulse();
     },
     [
-      liveDemoPro.id,
-      liveDemoPro.wallet_balance,
+      partner.id,
+      partner.wallet_balance,
       recordWalletTransaction,
       triggerWalletPulse,
     ]
@@ -316,28 +341,43 @@ export default function PartnerAppPage() {
 
   const mapFocusBooking =
     incomingRequestedBooking ?? activeAcceptedOrRunningBooking;
+  const mapPartner = useMemo(() => mapFocusBooking ? withDistance(partner,jobPoint(mapFocusBooking)) : partner, [partner,mapFocusBooking]);
 
   return (
+    <NotificationHub partner={partner.id} bookings={bookings} onWallet={()=>setIsWalletOpen(true)}>
     <div className="flex min-h-[100dvh] w-full items-center justify-center bg-[#060911] sm:p-4">
       {/* Rapido Captain / Uber Driver Full-Bleed Dark Mobile Cockpit */}
       <div className="relative flex h-[100dvh] w-full max-w-md flex-col overflow-hidden bg-[#0B0F19] text-white sm:h-[min(860px,calc(100dvh-2rem))] sm:rounded-[32px] sm:border sm:border-white/12 sm:shadow-[0_24px_80px_rgba(0,0,0,0.75)]">
         {/* 1. BACKGROUND LAYER: Live Dark-Themed Leaflet Map (CartoDB dark_all) */}
         <div className="absolute inset-0">
           <PartnerDarkMap
-            technician={liveDemoPro}
+            technician={mapPartner}
             activeBooking={mapFocusBooking}
           />
         </div>
 
         {/* 2. FLOATING TOP BAR (Avatar+Rating | Online/Offline Switch | Wallet Pill) */}
         <PartnerFloatingTopBar
-          technician={liveDemoPro}
+          technician={mapPartner}
           nowMs={nowMs}
           walletPulse={walletPulse}
           onToggleOnline={() => void handleToggleOnline()}
           onOpenWallet={() => setIsWalletOpen(true)}
         />
+        <div className="absolute top-[calc(max(0.75rem,env(safe-area-inset-top))+3rem)] inset-x-3 z-20 flex items-center justify-between gap-1">
+        <Link href="/partner/join" className="apple-glass-dark rounded-full px-2.5 py-2 text-xs font-bold text-white hover:underline">
+          {partner.application ? "My partner profile" : "Become a partner"} →
+        </Link>
 
+        {!mapFocusBooking && <button onClick={()=>setChoosingLocation(true)} className="apple-glass-dark rounded-full px-2.5 py-2 text-xs font-bold text-white">Set work location</button>}
+        <AlertBell dark/>
+        </div>
+        {choosingLocation && <LocationPicker partner initial={{lat:partner.lat,lng:partner.lng,address:""}} onClose={()=>setChoosingLocation(false)}
+          onConfirm={async place=>{
+            if(mapFocusBooking) throw new Error("Finish the current request before moving your pin.");
+            await updateTechnician(partner.id,{lat:place.lat,lng:place.lng,distance_km:Number(distance(place,ADAJAN_CENTER).toFixed(2))});
+            pushNotice("emerald","Work location updated","New requests will use this pin.");
+          }}/>}
         {/* 3. FLOATING TOAST LAYER (Start PIN Wallet Drop: ₹500 -> ₹470 (−₹30 flat fee)) */}
         {(deductionToast || noticeToast) && (
           <div className="pointer-events-none absolute inset-x-3 top-15 z-30 space-y-2">
@@ -433,7 +473,7 @@ export default function PartnerAppPage() {
               /* Rapido-Style Incoming Job Alert Modal */
               <IncomingJobPingCard
                 booking={incomingRequestedBooking}
-                technician={liveDemoPro}
+                technician={mapPartner}
                 isProcessing={isProcessingPing}
                 onAccept={(id) => void handleAcceptPing(id)}
                 onDeclineOrMiss={(id) => void handleDeclinePing(id)}
@@ -442,7 +482,7 @@ export default function PartnerAppPage() {
               /* On Arrival: 4-Box Enter Customer Start PIN Pad */
               <ActiveJobOtpCard
                 booking={activeAcceptedOrRunningBooking}
-                technician={liveDemoPro}
+                technician={mapPartner}
                 onVerifyOtp={handleVerifyOtp}
               />
             ) : activeAcceptedOrRunningBooking &&
@@ -469,7 +509,7 @@ export default function PartnerAppPage() {
                 )}
 
                 <PartnerDutySheet
-                  technician={liveDemoPro}
+                  technician={mapPartner}
                   demoSpeedMode={demoSettings.demo_speed_mode}
                   nowMs={nowMs}
                   jobsCompletedToday={completedTodayStats.count}
@@ -486,11 +526,12 @@ export default function PartnerAppPage() {
       {/* Crisp Dark Bottom-Sheet Wallet Ledger */}
       <PartnerWalletDrawer
         isOpen={isWalletOpen}
-        technician={liveDemoPro}
+        technician={mapPartner}
         transactions={proTransactions}
         onClose={() => setIsWalletOpen(false)}
         onAddUpiRecharge={handleUpiRecharge}
       />
     </div>
+    </NotificationHub>
   );
 }

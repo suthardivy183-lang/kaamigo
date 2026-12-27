@@ -35,7 +35,7 @@ function buildCurvedPartnerRoute(
   return points;
 }
 
-function buildRameshBeaconIcon(status: Technician["status"]): L.DivIcon {
+function buildPartnerBeaconIcon({ status, avatar_initials }: Technician): L.DivIcon {
   const isOnline = status === "AVAILABLE";
   const isBusy = status === "BUSY";
   const dotBg = isOnline ? "#10B981" : isBusy ? "#F59E0B" : "#64748B";
@@ -57,7 +57,7 @@ function buildRameshBeaconIcon(status: Technician["status"]): L.DivIcon {
             : ""
         }
         <span style="position:relative;display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:9999px;background:${dotBg};border:3px solid #FFFFFF;box-shadow:0 4px 16px rgba(0,0,0,0.55);color:#FFFFFF;font-size:10px;font-weight:900;letter-spacing:-0.02em;">
-          RP
+          ${avatar_initials.replace(/[^\p{L}\p{M}]/gu, "")}
         </span>
       </div>
     `,
@@ -68,7 +68,7 @@ function buildCustomerDestinationIcon(
   customerName: string,
   distanceKm: number
 ): L.DivIcon {
-  const firstName = customerName.split(" ")[0];
+  const firstName = customerName.split(" ")[0].replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
   return L.divIcon({
     className: "kaamigo-customer-dest-pin",
     iconSize: [148, 52],
@@ -154,7 +154,7 @@ export default function PartnerDarkMap({
 
     // Ramesh Patel live beacon
     L.marker([technician.lat, technician.lng], {
-      icon: buildRameshBeaconIcon(technician.status),
+      icon: buildPartnerBeaconIcon(technician),
       zIndexOffset: 700,
       interactive: false,
     }).addTo(layer);

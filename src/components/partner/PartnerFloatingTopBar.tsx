@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Star, Wallet } from "lucide-react";
+import { PartnerAvatar } from "./PartnerAvatar";
 import { formatINR } from "@/lib/format";
 import type { Technician } from "@/types/kaamigo";
 
@@ -51,7 +52,7 @@ export function PartnerFloatingTopBar({
       {/* Left: Frosted Glass Pill — Avatar + Ramesh Patel (★ 4.9) */}
       <div className="apple-glass-dark pointer-events-auto flex min-w-0 items-center gap-1.5 rounded-full py-1 pr-2.5 pl-1">
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#BE1E36] font-heading text-[10px] font-black text-white">
-          {technician.avatar_initials}
+          <PartnerAvatar pro={technician} />
         </span>
         <div className="min-w-0 leading-tight">
           <div className="truncate text-[11px] font-bold text-white">
@@ -62,7 +63,7 @@ export function PartnerFloatingTopBar({
           </div>
           <div className="flex items-center gap-0.5 text-[10px] font-semibold text-amber-300">
             <Star className="h-2.5 w-2.5 fill-amber-400 text-amber-400" />
-            <span>{technician.rating.toFixed(1)}</span>
+            <span>{technician.rating ? technician.rating.toFixed(1) : "New"}</span>
           </div>
         </div>
       </div>

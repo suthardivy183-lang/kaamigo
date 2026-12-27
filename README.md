@@ -22,6 +22,29 @@ Open `http://localhost:3000`. Even without configuring any environment variables
 
 ---
 
+## Technician onboarding (demo)
+
+1. Open `/partner/join` and submit a test profile. Use fictional details and a sample image. The demo shares its data and admin controls with other participants. The payout field records a preference only. Never enter bank or ID details.
+2. In another tab, open `/admin#applications`. Confirm the in-person identity check, choose **Verify identity**, then **Approve & activate**. Rejection requires a reason and lets the applicant edit and resubmit.
+3. Return to `/partner`. An active partner starts offline with ₹0. Use the simulated wallet recharge and go online to appear in customer searches. Service areas use approximate demo coordinates.
+4. Use **Reviewed applications** to suspend or reactivate a partner. Resolve open jobs before suspension. Resetting the demo preserves applications and clears demo earnings, balances and jobs.
+
+The browser remembers which profiles you submitted. Select a profile or the original demo partner at `/partner/join`. Profile selection and manual review are for demonstration until account ownership and admin permissions are implemented.
+
+For an existing Supabase demo, run only the **Partner onboarding** block near the top of [schema.sql](supabase/schema.sql) before testing. It adds application details and a unique mobile index. Existing duplicate mobile numbers must be reconciled before creating that index. A new database can use the full schema.
+
+## Service location and dispatch
+
+Choose **Set location** on the customer home screen or select an address when describing a repair. Use GPS, search for a Surat landmark, or tap the map. Add the flat and street details before confirming. The pin controls matching. Home and Work shortcuts stay in the browser. The partner dashboard has **Set work location** for a one-time GPS or map update. It starts from the registered service area. No background tracking is used.
+
+Both pins must be within 3 km of Adajan centre and within 3 km of each other. Distances are straight-line estimates. When a customer sends a request, the selected partner has 60 seconds to accept. A decline, missed deadline or loss of availability moves the request to the nearest untried eligible partner with the same trade and no higher visiting fee. If nobody qualifies, the request closes without a charge. One open job reserves a partner, including a scheduled booking. Future slots use Surat time.
+
+The booking browser keeps the start PIN and displays it after acceptance. Use the same browser for booking history. Clear or finish old demonstration requests before migration because their old PINs cannot start new jobs. Until authentication and restricted database policies are implemented, use sample locations and data only.
+
+- **Local demo** runs on localhost or HTTPS with Web Locks and browser storage. The Next.js server issues and verifies PINs. Set a stable `BOOKING_PIN_SECRET` to keep PINs valid across server restarts. Without it or `AUTH_SECRET`, local demo PINs last for the current server process.
+- **Supabase demo** requires [schema.sql](supabase/schema.sql) followed by [dispatch.sql](supabase/dispatch.sql). Existing installations with onboarding already applied only need the second file. Resolve overlapping open jobs before creating the unique reservation index. Set server-only `SUPABASE_SERVICE_ROLE_KEY` and `BOOKING_PIN_SECRET` in addition to the public Supabase settings. Vercel requires a stable PIN secret or `AUTH_SECRET`. Keep server keys out of browser code.
+- **Offer timeouts** run while a Kaamigo tab is visible and catch up when it reopens. To handle unattended Supabase offers, set `CRON_SECRET` and schedule an HTTPS GET to `/api/dispatch` with `Authorization: Bearer <CRON_SECRET>`. Each call handles up to 25 expired offers. Background processing can lag by the scheduler interval. An expired offer cannot be accepted.
+
 ## Environment Variables
 
 Copy `.env.local.example` to `.env.local` (or set in Vercel Project Settings):
@@ -70,3 +93,15 @@ GEMINI_API_KEY=your-gemini-api-key
    - **Booth Laptop:** Open `/admin` — displays live revenue, fleet ranking, 1-click Reset, and the auto-generated **Judge Quick-Join QR Code** pointing to `/customer`.
    - **Partner Phone (Ramesh Patel):** Open `/partner` and tap **Add to Home Screen** (`manifest.json` standalone PWA).
    - **Customer Phone (or Any Judge's Phone):** Scan the `/admin` QR code to open `/customer` live!
+
+## Notifications and communication
+
+Open the bell on the customer or partner screen. Each inbox follows the booking history and retains its own read position on this browser. Customers can call their assigned technician. Before the start PIN is entered, each side can send each preset once. A warranty claim creates one request in the original technician’s inbox. It does not schedule a visit. Payment updates reflect what the customer recorded.
+
+- **Local demo** uses browser storage across tabs on the same origin. Choose **Turn on** in the bell to allow device alerts while that tab stays open in the background. Permission is optional. Use localhost or HTTPS. Old bookings have no event history until their next update.
+- **Supabase** requires the latest [dispatch migration](supabase/dispatch.sql), including on installations with the earlier booking engine. Reapply it before deploying this version. Do not rerun the seed on an existing database.
+- **Closed-tab Web Push** also requires [notifications.sql](supabase/notifications.sql). Generate a VAPID pair once with `npx web-push generate-vapid-keys`. Set `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, server-only `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` (a monitored `mailto:` address). Keep the same pair across deploys. Rebuild and enable alerts separately for each role. Turning off alerts removes that role’s registration without disabling the other role.
+- **Reminders and retries** use the existing protected GET `/api/dispatch` scheduler. Run it every minute to process pending offers and reminders while users are away. Visit reminders start 30 minutes before the scheduled time. Warranty reminders run during the final day unless rework has been requested. Browser and operating system settings affect delivery.
+- **Before public launch** replace the existing open demo database policies and bind partner selection, subscriptions and booking commands to authenticated accounts. This build uses the booking browser and selected demo partner for routing. These are not identity checks. Keep push testing on trusted devices.
+
+Run `node --experimental-strip-types --test tests/notifications.test.mjs` on Node 22.6+ to check role filtering, reassignment, expiry, reminder timing and the device payload.

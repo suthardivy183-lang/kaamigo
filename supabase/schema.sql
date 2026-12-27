@@ -30,6 +30,19 @@ create table if not exists public.technicians (
 create index if not exists idx_technicians_trade_status
   on public.technicians (trade, status);
 
+-- Partner onboarding (also run just this block on an existing demo database).
+alter table public.technicians add column if not exists application jsonb
+  check (application is null or (
+    jsonb_typeof(application) = 'object' and application ? 'status' and
+    (application->>'status') is not null and
+    application->>'status' in ('PENDING','VERIFIED','ACTIVE','REJECTED','SUSPENDED') and
+    (application->>'status' = 'ACTIVE' or
+      (status = 'OFFLINE' and availability_expires_at is null))
+  ));
+create unique index if not exists idx_technicians_mobile
+  on public.technicians (right(regexp_replace(phone, '[^0-9]', '', 'g'), 10));
+-- End partner onboarding.
+
 -- 2. BOOKINGS TABLE
 create table if not exists public.bookings (
   id text primary key, -- formatted like KM-209

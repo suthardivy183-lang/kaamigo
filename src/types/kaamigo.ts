@@ -14,7 +14,19 @@ export type BookingStatus =
 
 export type PaymentMethod = "UPI" | "CASH" | null;
 
+export type ApplicationStatus = "PENDING" | "VERIFIED" | "ACTIVE" | "REJECTED" | "SUSPENDED";
+
+export interface PartnerApplication {
+  status: ApplicationStatus;
+  experience: number;
+  photo: string | null;
+  payout: "UPI" | "Bank transfer";
+  submitted_at: string;
+  reason: string | null;
+}
+
 export interface Technician {
+  application?: PartnerApplication | null;
   id: string;
   name: string;
   phone: string;
@@ -36,7 +48,21 @@ export interface Technician {
   is_demo_live_pro: boolean;
 }
 
+export type QuickMessage = "ARRIVED" | "CALL_ME" | "AT_GATE" | "WAIT";
+export type BookingEvent = {
+  kind: BookingStatus | QuickMessage | "REWORK" | "REASSIGNED" | "LOW_WALLET";
+  at: number;
+  partner: string;
+};
+
 export interface Booking {
+  activity?: BookingEvent[] | null;
+  visit_at?: number | null;
+  customer_feed?: string | null;
+  offer_expires_at?: string | null;
+  attempted_ids?: string[];
+  max_visit_fee?: number;
+  cancel_reason?: string | null;
   id: string;
   customer_name: string;
   customer_address: string;

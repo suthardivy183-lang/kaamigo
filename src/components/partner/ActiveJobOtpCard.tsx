@@ -1,4 +1,5 @@
 "use client";
+import { JobContact } from "@/components/JobContact";
 
 import React, { useRef, useState } from "react";
 import Image from "next/image";
@@ -110,7 +111,7 @@ export function ActiveJobOtpCard({
       <div className="flex items-start justify-between gap-2.5 rounded-2xl border border-white/10 bg-[#1F2937] p-3.5">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5 text-[11px] font-bold text-amber-300">
-            <span>ON THE WAY · #{booking.id}</span>
+            <span>{booking.scheduled_slot ?? "ON THE WAY"} · #{booking.id}</span>
             <span>·</span>
             <span>{technician.distance_km} km</span>
           </div>
@@ -121,6 +122,7 @@ export function ActiveJobOtpCard({
             <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FF6B81]" />
             <span className="line-clamp-1">{booking.customer_address}</span>
           </p>
+          <a className="mt-2 inline-block text-xs font-bold text-emerald-300 underline" target="_blank" rel="noopener noreferrer" href={`https://www.google.com/maps/dir/?api=1&destination=${booking.customer_lat},${booking.customer_lng}`}>Get directions</a>
           {booking.ai_tools_checklist.length > 0 && (
             <p className="mt-1.5 truncate text-[11px] text-emerald-300">
               <Wrench className="mr-1 inline h-3 w-3" />
@@ -142,6 +144,7 @@ export function ActiveJobOtpCard({
         )}
       </div>
 
+      <JobContact booking={booking} partner/>
       {/* Prominent 4-Box Numeric "Enter Customer Start PIN" Pad */}
       <div className="rounded-2xl border border-white/10 bg-[#1F2937] p-4">
         <div className="flex items-center justify-between gap-2">

@@ -1,4 +1,5 @@
 "use client";
+import {NotificationHub} from "@/components/Notifications";
 
 import React, { useCallback, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
@@ -6,10 +7,13 @@ import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
 import { toast } from "sonner";
 import { ArrowLeft, Calendar, ChevronDown, ChevronUp, Zap } from "lucide-react";
+import { LocationPicker } from "@/components/LocationPicker";
+import { jobPoint, withDistance, inZone, type Place } from "@/lib/geo";
+import { visitSlots, reserved, type RequestDetails } from "@/lib/dispatch";
+import { getBookingPin } from "@/lib/booking-client";
 import { ADAJAN_CENTER } from "@/data/seed";
 import {
   buildSmartFallbackAnalysis,
-  SCHEDULED_SLOTS,
   type ExpoSamplePhoto,
 } from "@/data/expo-samples";
 import { useKaamigoStore } from "@/lib/store";
@@ -29,7 +33,6 @@ import { MyBookingsSheet } from "@/components/customer/MyBookingsSheet";
 import { LiquidButton } from "@/components/ui/liquid-glass-button";
 import type {
   AiPhotoAnalysis,
-  Booking,
   BookingLane,
   SamplePhotoId,
   Technician,
@@ -71,8 +74,8 @@ function sleep(ms: number): Promise<void> {
 export function CustomerExperience() {
   const { user } = useAuth();
   const {
-    technicians,
-    bookings,
+    technicians: allPros,
+    bookings: allJobs,
     isHydrated,
     customerDraft,
     updateCustomerDraft,
@@ -84,9 +87,10 @@ export function CustomerExperience() {
   } = useKaamigoStore();
 
   const [step, setStep] = useState<CustomerStep>("home");
-  const [serviceAddress, setServiceAddress] = useState(
-    "B-402, Green City, Adajan, Surat"
-  );
+  const [place, setPlace] = useState<Place>({lat:ADAJAN_CENTER.lat,lng:ADAJAN_CENTER.lng,address:""});
+  const [choosing, setChoosing] = useState(false);
+  const serviceAddress = place.address;
+  const bookings = useMemo(() => isHydrated ? allJobs.filter(b => getBookingPin(b.id)) : [], [allJobs, isHydrated]);
   const [preferredTechId, setPreferredTechId] = useState<string | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isBookingsOpen, setIsBookingsOpen] = useState(false);
@@ -98,6 +102,16 @@ export function CustomerExperience() {
 
   const scanRequestIdRef = useRef(0);
   const lastFileNameRef = useRef<string>("");
+
+  const activeTrackedBooking = bookings.find(b => b.id === trackedBookingId);
+  const origin = useMemo(() => step === "tracking" && activeTrackedBooking ? jobPoint(activeTrackedBooking) : place, [activeTrackedBooking,step,place]);
+  const technicians = useMemo(() => allPros.map(t => {
+    const pro = withDistance(t,origin);
+    if (t.status !== "AVAILABLE") return pro;
+    if (reserved(allJobs,t.id)) return {...pro,status:"BUSY" as const};
+    if (!t.verified || t.wallet_balance < 30 || !inZone(t)) return {...pro,status:"OFFLINE" as const};
+    return pro;
+  }),[allPros,allJobs,origin]);
 
   const availableTradePros = useMemo(
     () =>
@@ -115,7 +129,7 @@ export function CustomerExperience() {
   const selectedPro: Technician | null = useMemo(() => {
     if (preferredTechId) {
       const matched = availableTradePros.find((t) => t.id === preferredTechId);
-      if (matched) return matched;
+      return matched ?? null;
     }
     return availableTradePros[0] ?? null;
   }, [availableTradePros, preferredTechId]);
@@ -126,12 +140,6 @@ export function CustomerExperience() {
         (b) => b.status === "COMPLETED" && Boolean(b.warranty_expires_at)
       ).length,
     [bookings]
-  );
-
-  const activeTrackedBooking = useMemo(
-    () =>
-      bookings.find((b) => b.id === trackedBookingId) ?? bookings[0] ?? null,
-    [bookings, trackedBookingId]
   );
 
   const runPhotoAnalysis = useCallback(
@@ -211,7 +219,7 @@ export function CustomerExperience() {
               lane,
               scheduled_slot:
                 lane === "SCHEDULED"
-                  ? customerDraft.scheduled_slot ?? SCHEDULED_SLOTS[0]
+                  ? customerDraft.scheduled_slot ?? visitSlots(Date.now())[0]
                   : null,
             }
           : {}),
@@ -309,7 +317,7 @@ export function CustomerExperience() {
         lane,
         scheduled_slot:
           lane === "SCHEDULED"
-            ? customerDraft.scheduled_slot ?? SCHEDULED_SLOTS[0]
+            ? customerDraft.scheduled_slot ?? visitSlots(Date.now())[0]
             : null,
       });
     },
@@ -341,30 +349,21 @@ export function CustomerExperience() {
 
     setIsSubmittingBooking(true);
 
-    const nextSequence = 209 + bookings.length;
-    const bookingId = `KM-${nextSequence}`;
-    const startOtp =
-      bookings.length === 0
-        ? "4821"
-        : String(Math.floor(1000 + Math.random() * 9000));
-
     const hasVerifiedDiagnosis =
       customerDraft.ai_analysis !== null &&
       customerDraft.ai_analysis.is_home_repair_issue &&
       !customerDraft.ai_analysis.needs_manual_selection;
 
-    const newBooking: Booking = {
-      id: bookingId,
-      customer_name: user?.name ?? "Priya Sharma",
-      customer_address:
-        serviceAddress.trim() || "B-402, Green City, Adajan, Surat",
-      customer_lat: ADAJAN_CENTER.lat,
-      customer_lng: ADAJAN_CENTER.lng,
+    const newBooking: RequestDetails = {
+      customer_name: user?.name ?? "Customer",
+      customer_address: serviceAddress.trim(),
+      customer_lat: place.lat,
+      customer_lng: place.lng,
       trade: customerDraft.trade,
       lane: customerDraft.lane,
       scheduled_slot:
         customerDraft.lane === "SCHEDULED"
-          ? customerDraft.scheduled_slot ?? SCHEDULED_SLOTS[0]
+          ? customerDraft.scheduled_slot ?? visitSlots(Date.now())[0]
           : null,
       issue_photo_url:
         customerDraft.ai_analysis?.is_home_repair_issue === false
@@ -383,34 +382,21 @@ export function CustomerExperience() {
           ? customerDraft.ai_analysis!.tools_checklist
           : DEFAULT_TRADE_TOOLS[customerDraft.trade],
       technician_id: selectedPro.id,
-      status: "REQUESTED",
-      start_otp: startOtp,
-      otp_verified_at: null,
-      platform_fee_customer: 20,
-      platform_fee_tech: 30,
-      wallet_deducted: false,
-      labor_amount: 0,
-      parts_amount: 0,
-      receipt_photo_url: null,
-      hardware_shop_name: null,
-      hardware_bill_no: null,
-      payment_method: null,
-      warranty_expires_at: null,
-      customer_rating: null,
-      customer_review: null,
-      created_at: new Date().toISOString(),
+      max_visit_fee: selectedPro.visiting_fee,
     };
 
-    await createBooking(newBooking);
-
-    setIsSubmittingBooking(false);
-    setTrackedBookingId(bookingId);
-    setStep("tracking");
-    toast.success(`Request sent to ${selectedPro.name}`, {
-      description: `Booking #${bookingId} · Waiting for live confirmation.`,
-    });
+    try {
+      const bookingId = await createBooking(newBooking);
+      setTrackedBookingId(bookingId);
+      setStep("tracking");
+      toast.success(`Request sent to ${selectedPro.name}`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not send your request.");
+    } finally {
+      setIsSubmittingBooking(false);
+    }
   }, [
-    bookings.length,
+    place,
     createBooking,
     customerDraft,
     isSubmittingBooking,
@@ -423,21 +409,27 @@ export function CustomerExperience() {
     async (bookingId: string) => {
       const target = bookings.find((b) => b.id === bookingId);
       const tech = technicians.find((t) => t.id === target?.technician_id);
-      await cancelBookingBeforeOtp(bookingId);
+      try {
+        await cancelBookingBeforeOtp(bookingId);
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : "Could not cancel the booking.");
+        return;
+      }
       const proLabel = tech?.name ?? "Technician";
       toast.info("Booking cancelled · ₹0 charged", {
         description: `#${bookingId} cancelled before PIN — ${proLabel} is available again.`,
       });
-      setStep("pros");
+      setStep(serviceAddress ? "pros" : "home");
     },
-    [bookings, cancelBookingBeforeOtp, technicians]
+    [serviceAddress,bookings, cancelBookingBeforeOtp, technicians]
   );
 
   const handlePayBill = useCallback(
     async (bookingId: string, method: "UPI" | "CASH") => {
-      await completeBookingPayment(bookingId, method);
+      try { await completeBookingPayment(bookingId, method); }
+      catch(error){toast.error(error instanceof Error ? error.message : "Could not record payment.");return;}
       playOtpSuccessChime();
-      toast.success("Payment settled · 15-day warranty active", {
+      toast.success("Payment recorded · 15-day warranty active", {
         description: `Receipt #${bookingId} paid (${
           method === "CASH" ? "Cash / Direct UPI" : "UPI"
         }) and saved in Bookings.`,
@@ -477,7 +469,7 @@ export function CustomerExperience() {
         activeTrackedBooking?.status === "COMPLETED"));
 
   return (
-    <>
+    <NotificationHub bookings={bookings} onBooking={id=>{setTrackedBookingId(id);setIsBookingsOpen(false);setStep("tracking");}}>
       <AnimatePresence mode="wait">
         {/* STEP 1: FRIENDLY URBAN COMPANY–STYLE HOMEPAGE */}
         {step === "home" && (
@@ -491,7 +483,7 @@ export function CustomerExperience() {
             <CustomerHomeView
               technicians={technicians}
               serviceAddress={serviceAddress}
-              onChangeAddress={setServiceAddress}
+              onChangeAddress={() => setChoosing(true)}
               activeWarrantyCount={activeWarrantyCount}
               totalBookingsCount={bookings.length}
               onSelectService={handleSelectServiceFromHome}
@@ -530,10 +522,14 @@ export function CustomerExperience() {
               onChangeNote={(note) => updateCustomerDraft({ issue_note: note })}
               onReanalyze={() => void handleReanalyze()}
               onClearPhoto={handleClearPhoto}
-              onChangeAddress={setServiceAddress}
+              onChangeAddress={() => setChoosing(true)}
               onSelectLane={handleSelectLane}
               onSelectSlot={handleSelectSlot}
-              onContinueToPros={() => setStep("pros")}
+              onContinueToPros={() => {
+                if (!serviceAddress) return setChoosing(true);
+                setPreferredTechId(availableTradePros[0]?.id ?? null);
+                setStep("pros");
+              }}
             />
           </motion.div>
         )}
@@ -550,6 +546,8 @@ export function CustomerExperience() {
           >
             {/* Floating Frosted Apple-Glass Consumer Navbar */}
             <CustomerNavbar
+              address={step === "tracking" ? activeTrackedBooking?.customer_address : serviceAddress}
+              onChoose={step === "pros" ? () => setChoosing(true) : undefined}
               activeSection={isBookingsOpen ? "bookings" : "book"}
               activeWarrantyCount={activeWarrantyCount}
               totalBookingsCount={bookings.length}
@@ -566,6 +564,7 @@ export function CustomerExperience() {
               className="absolute inset-0 z-0"
             >
               <NeighborhoodMap
+                origin={origin}
                 technicians={technicians}
                 selectedTrade={customerDraft.trade}
                 highlightedTechId={selectedPro?.id ?? preferredTechId}
@@ -740,8 +739,10 @@ export function CustomerExperience() {
               {/* Clean Frosted Bottom CTA Dock (Step 3 — 21st.dev Liquid Glass Button) */}
               {isHydrated && step === "pros" && (
                 <div className="shrink-0 border-t border-black/[0.06] bg-white/80 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl sm:px-5 lg:pb-3">
+                  {selectedPro && <p className="mb-2 text-center text-[11px] text-slate-muted">After 60s or a decline, we’ll try another nearby pro at this fee or less.</p>}
                   {selectedPro ? (
                     <LiquidButton
+                      key={selectedPro.id}
                       size="xl"
                       disabled={isSubmittingBooking || isAnalyzing}
                       onClick={() => void handleSendRequestToPro()}
@@ -759,7 +760,7 @@ export function CustomerExperience() {
                       disabled
                       className="flex h-12 w-full items-center justify-center rounded-2xl bg-black/[0.08] px-4 text-sm font-semibold text-[#64606A]"
                     >
-                      No pros available
+                      {availableTradePros.length ? "Pro unavailable · Select another" : "No pros available"}
                     </button>
                   )}
                 </div>
@@ -769,6 +770,10 @@ export function CustomerExperience() {
         )}
       </AnimatePresence>
 
+      {choosing && <LocationPicker initial={place} onClose={() => setChoosing(false)} onConfirm={next => {
+        setPlace(next);
+        setPreferredTechId(null);
+      }} />}
       {/* My Bookings & Active Warranties Sheet */}
       <MyBookingsSheet
         isOpen={isBookingsOpen}
@@ -781,6 +786,6 @@ export function CustomerExperience() {
           setStep("tracking");
         }}
       />
-    </>
+    </NotificationHub>
   );
 }

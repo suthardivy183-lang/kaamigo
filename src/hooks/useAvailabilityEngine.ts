@@ -25,7 +25,6 @@ export function useAvailabilityEngine(filterTrade?: Trade) {
     technicians,
     demoSettings,
     isHydrated,
-    updateTechnician,
     checkInTechnician,
     setDemoSpeedMode,
   } = useKaamigoStore();
@@ -90,20 +89,6 @@ export function useAvailabilityEngine(filterTrade?: Trade) {
 
     prevStatusMapRef.current = nextMap;
   }, [filterTrade, isHydrated, pushExpiryToast, technicians]);
-
-  // 1-second active guard ensuring zero drift between countdown UI and status flip
-  useEffect(() => {
-    if (!isHydrated) return;
-
-    for (const tech of technicians) {
-      if (tech.status === "AVAILABLE" && tech.availability_expires_at) {
-        const expiresMs = new Date(tech.availability_expires_at).getTime();
-        if (expiresMs <= nowMs) {
-          void updateTechnician(tech.id, { status: "EXPIRED" });
-        }
-      }
-    }
-  }, [isHydrated, nowMs, technicians, updateTechnician]);
 
   const toggleDemoSpeed = useCallback(async () => {
     await setDemoSpeedMode(!demoSettings.demo_speed_mode);

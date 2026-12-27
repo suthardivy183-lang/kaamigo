@@ -1,4 +1,5 @@
 "use client";
+import {AlertBell} from "@/components/Notifications";
 
 import React, { useRef } from "react";
 import Image from "next/image";
@@ -17,9 +18,10 @@ import {
 } from "lucide-react";
 import {
   EXPO_SAMPLE_PHOTOS,
-  SCHEDULED_SLOTS,
   type ExpoSamplePhoto,
 } from "@/data/expo-samples";
+import { visitSlots } from "@/lib/dispatch";
+import { useKaamigoClock } from "@/lib/store";
 import { TextReveal } from "@/components/prestigeui/text-reveal";
 import { FileUploadDropzone } from "@/components/ui/file-upload-dropzone";
 import { LiquidButton } from "@/components/ui/liquid-glass-button";
@@ -105,7 +107,7 @@ interface ProblemDetailsViewProps {
   onChangeNote: (note: string) => void;
   onReanalyze: () => void;
   onClearPhoto: () => void;
-  onChangeAddress: (address: string) => void;
+  onChangeAddress: () => void;
   onSelectLane: (lane: BookingLane) => void;
   onSelectSlot: (slot: string) => void;
   onContinueToPros: () => void;
@@ -137,6 +139,7 @@ export function ProblemDetailsView({
   onSelectSlot,
   onContinueToPros,
 }: ProblemDetailsViewProps) {
+  const now = useKaamigoClock();
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const uploadInputRef = useRef<HTMLInputElement>(null);
 
@@ -209,6 +212,7 @@ export function ProblemDetailsView({
           </div>
 
           <div className="flex items-center gap-2">
+          <AlertBell />
             <button
               type="button"
               onClick={onOpenBookings}
@@ -526,17 +530,11 @@ export function ProblemDetailsView({
             3. When &amp; where
           </h2>
 
-          <div className="flex h-11.5 items-center gap-2.5 rounded-2xl border border-black/[0.08] bg-[#FAF8F5] px-3.5 focus-within:border-[#121011]/40 focus-within:bg-white">
-            <MapPin className="h-4 w-4 shrink-0 text-[#BE1E36]" />
-            <input
-              type="text"
-              aria-label="Service address"
-              value={serviceAddress}
-              onChange={(e) => onChangeAddress(e.target.value)}
-              placeholder="Enter service address"
-              className="h-full min-w-0 flex-1 bg-transparent text-base font-semibold text-[#121011] placeholder:text-[#64606A] focus:outline-none sm:text-xs"
-            />
-          </div>
+          <button type="button" onClick={onChangeAddress} className="flex min-h-12 w-full items-center gap-2.5 rounded-2xl border border-slate-border bg-surface-warm px-3.5 py-3 text-left text-sm font-semibold">
+            <MapPin className="size-4 shrink-0 text-crimson" />
+            <span className="min-w-0 flex-1 break-words">{serviceAddress || "Choose your service address"}</span>
+            <span className="text-xs font-bold text-crimson">{serviceAddress ? "Change" : "GPS / map"}</span>
+          </button>
 
           <div className="grid grid-cols-2 gap-1 rounded-2xl border border-black/[0.06] bg-[#F2EFEA] p-1">
             {(
@@ -592,7 +590,7 @@ export function ProblemDetailsView({
                 className="overflow-hidden"
               >
                 <div className="no-scrollbar flex gap-1.5 overflow-x-auto pt-1 pb-0.5">
-                  {SCHEDULED_SLOTS.map((slot) => {
+                  {visitSlots(now).map((slot) => {
                     const active = scheduledSlot === slot;
                     return (
                       <button
@@ -628,7 +626,7 @@ export function ProblemDetailsView({
             <span>
               {isAnalyzing
                 ? "Checking your photo…"
-                : availableCountForTrade > 0
+                : !serviceAddress ? "Choose service location" : availableCountForTrade > 0
                 ? `See ${availableCountForTrade} Nearby ${TRADE_PLURAL[selectedTrade]}`
                 : `See Nearby ${TRADE_PLURAL[selectedTrade]}`}
             </span>

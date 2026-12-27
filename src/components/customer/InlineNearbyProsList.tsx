@@ -1,5 +1,7 @@
 "use client";
 
+import { PartnerAvatar } from "@/components/partner/PartnerAvatar";
+
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
@@ -138,7 +140,7 @@ export function InlineNearbyProsList({
             No free pros nearby right now
           </p>
           <p className="mt-0.5 text-[11px] text-[#64606A]">
-            Tap Edit above to schedule a time slot
+            Check your location or try again when a technician is online.
           </p>
         </div>
       ) : (
@@ -196,7 +198,7 @@ export function InlineNearbyProsList({
                           : "bg-[#F2EFEA] text-[#121011]"
                           }`}
                       >
-                        {tech.avatar_initials}
+                        <PartnerAvatar pro={tech} />
                       </div>
                       {tech.verified && (
                         <span
@@ -215,7 +217,7 @@ export function InlineNearbyProsList({
                         </span>
                         <span className="inline-flex shrink-0 items-center gap-0.5 text-xs font-semibold text-[#121011]">
                           <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-                          {tech.rating.toFixed(1)}
+                          {tech.rating ? tech.rating.toFixed(1) : "New"}
                         </span>
                       </div>
 

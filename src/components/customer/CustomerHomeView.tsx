@@ -1,4 +1,5 @@
 "use client";
+import {AlertBell} from "@/components/Notifications";
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
@@ -362,7 +363,7 @@ const QuickRepairTile = React.memo(function QuickRepairTile({
 interface CustomerHomeViewProps {
   technicians: Technician[];
   serviceAddress: string;
-  onChangeAddress: (address: string) => void;
+  onChangeAddress: () => void;
   activeWarrantyCount: number;
   totalBookingsCount: number;
   onSelectService: (
@@ -385,7 +386,6 @@ export function CustomerHomeView({
   const { user, openAuthModal } = useAuth();
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearchFocused, setIsSearchFocused] = useState(false);
-  const [isEditingAddress, setIsEditingAddress] = useState(false);
 
   const heroGreeting = user
     ? `Hi ${user.firstName}, what can we fix today?`
@@ -444,7 +444,7 @@ export function CustomerHomeView({
     }));
   }, [debouncedQuery, trimmedQuery]);
 
-  const societyTitle = serviceAddress.split(",")[1]?.trim() || "Green City";
+  const societyTitle = serviceAddress.split(",")[0]?.trim() || "Set location";
 
   return (
     <div className="min-h-[100dvh] bg-[#FAF8F5] pb-[calc(5.75rem+env(safe-area-inset-bottom))] text-[#121011] sm:pb-14">
@@ -519,7 +519,7 @@ export function CustomerHomeView({
                 </span>
                 <button
                   type="button"
-                  onClick={() => setIsEditingAddress((prev) => !prev)}
+                  onClick={onChangeAddress} aria-label="Choose service location"
                   className="group flex min-w-0 items-center gap-1 text-left"
                 >
                   <span className="truncate font-heading text-base font-extrabold tracking-tight text-white drop-shadow-xs sm:text-lg">
@@ -530,11 +530,12 @@ export function CustomerHomeView({
               </div>
               <p className="mt-0.5 flex items-center gap-1 pl-10.5 text-xs text-rose-100/85">
                 <MapPin className="h-3 w-3 shrink-0 text-rose-200" />
-                <span className="truncate">{serviceAddress}</span>
+                <span className="truncate">{serviceAddress || "Adajan, Surat · Choose address"}</span>
               </p>
             </div>
 
             <div className="flex shrink-0 items-center gap-2">
+          <AlertBell dark/>
               <LiquidButton
                 size="sm"
                 onClick={onOpenBookings}
@@ -572,40 +573,6 @@ export function CustomerHomeView({
 
           {/* Left Hero Editorial Column (Leaves Right Side Unobstructed for the 3 Kaamigo Pros) */}
           <div className="md:max-w-[52%] lg:max-w-[49%]">
-            {/* Inline Address Editor */}
-            <AnimatePresence>
-              {isEditingAddress && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0, marginTop: 0 }}
-                  animate={{ opacity: 1, height: "auto", marginTop: 12 }}
-                  exit={{ opacity: 0, height: 0, marginTop: 0 }}
-                  className="overflow-hidden"
-                >
-                  <div className="flex items-center gap-2 rounded-2xl border border-white/25 bg-black/35 p-2 backdrop-blur-md">
-                    <MapPin className="ml-1.5 h-4 w-4 shrink-0 text-rose-200" />
-                    <input
-                      type="text"
-                      aria-label="Edit home address"
-                      value={serviceAddress}
-                      onChange={(e) => onChangeAddress(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") setIsEditingAddress(false);
-                      }}
-                      className="h-9 min-w-0 flex-1 bg-transparent text-base font-semibold text-white placeholder:text-white/60 focus:outline-none sm:h-8 sm:text-xs"
-                      placeholder="Enter your society or street address"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setIsEditingAddress(false)}
-                      className="h-8 rounded-xl bg-white px-3 text-xs font-bold text-[#121011]"
-                    >
-                      Save
-                    </button>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-
             {/* Live Active Pros Pill */}
             <div className="mt-3.5 sm:mt-5 md:mt-8">
               <span className="inline-flex items-center gap-2 rounded-full border border-emerald-300/30 bg-emerald-950/55 px-3 py-1 text-[11px] font-semibold text-emerald-100 sm:text-xs md:bg-emerald-400/15 md:backdrop-blur-md">
@@ -1074,6 +1041,16 @@ export function CustomerHomeView({
             </InfiniteMarquee>
           </div>
         </section>
+        <Link
+          href="/partner/join"
+          className="mt-6 flex items-center justify-between gap-4 rounded-2xl border border-slate-border bg-white px-5 py-4 text-sm font-bold text-ink hover:border-crimson"
+        >
+          <span className="flex items-center gap-3">
+            <Wrench className="size-5 shrink-0 text-crimson" />
+            Become a Kaamigo partner
+          </span>
+          <ArrowRight className="size-5 shrink-0 text-crimson" />
+        </Link>
       </main>
 
       {/* Mobile Frosted Apple-Glass Bottom Navigation Bar with Safe Area Inset */}

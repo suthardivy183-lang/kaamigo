@@ -1,5 +1,7 @@
 "use client";
 
+import { useKaamigoClock, useKaamigoStore } from "@/lib/store";
+import {toast} from "sonner";
 import React, { useState } from "react";
 import {
   ArrowUpRight,
@@ -50,6 +52,18 @@ export function WarrantyAndRatingView({
     "On Time",
     "Honest Parts Bill",
   ]);
+  const {sendSignal}=useKaamigoStore();
+  const now=useKaamigoClock();
+  const [sending,setSending]=useState(false);
+  const requested=booking.activity?.some(e=>e.kind==="REWORK");
+  const valid=Date.parse(booking.warranty_expires_at ?? "") > now;
+  async function claim(){
+    if(!booking.technician_id || sending) return;
+    setSending(true);
+    try {await sendSignal(booking.id,booking.technician_id,"REWORK"); setIsReworkModalOpen(true);}
+    catch(error){toast.error(error instanceof Error?error.message:"Unable to request rework.");}
+    finally{setSending(false);}
+  }
   const [isReworkModalOpen, setIsReworkModalOpen] = useState(false);
   const [isReceiptZoomOpen, setIsReceiptZoomOpen] = useState(false);
 
@@ -102,11 +116,12 @@ export function WarrantyAndRatingView({
           </span>
           <button
             type="button"
-            onClick={() => setIsReworkModalOpen(true)}
+            disabled={sending || requested || !valid || !booking.technician_id}
+            onClick={() => void claim()}
             className="inline-flex items-center gap-1 font-bold text-[#059669] hover:underline"
           >
             <Wrench className="h-3.5 w-3.5" />
-            Claim Rework
+            {requested?"Rework requested":!valid?"Expired":sending?"Sending…":"Claim Rework"}
           </button>
         </div>
       </section>
@@ -318,10 +333,8 @@ export function WarrantyAndRatingView({
             <p className="mt-1.5 text-xs leading-relaxed text-[#52525B]">
               Your 15-day warranty for{" "}
               <strong className="text-[#09090B]">#{booking.id}</strong> (valid
-              until {expiryFormatted}) is verified. We&apos;ll send{" "}
-              <strong className="text-[#09090B]">{proName}</strong> or the
-              nearest verified pro at{" "}
-              <strong className="text-[#059669]">₹0 visiting fee</strong>.
+              until {expiryFormatted}) is active. Your request is in{" "}
+              <strong className="text-[#09090B]">{proName}’s</strong> inbox. A visit has yet to be confirmed.
             </p>
             <button
               type="button"

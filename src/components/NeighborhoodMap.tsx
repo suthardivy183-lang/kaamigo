@@ -3,11 +3,12 @@
 import React, { useEffect, useRef } from "react";
 import L from "leaflet";
 import { LocateFixed, Minus, Plus } from "lucide-react";
-import { ADAJAN_CENTER } from "@/data/seed";
+import type { Point } from "@/lib/geo";
 import type { Technician, Trade } from "@/types/kaamigo";
 import "@/styles/leaflet-core.css";
 
 export interface NeighborhoodMapProps {
+  origin: Point;
   technicians: Technician[];
   selectedTrade: Trade;
   highlightedTechId: string | null;
@@ -59,7 +60,7 @@ function buildAdajanHomeIcon(): L.DivIcon {
     html: `
       <div style="display:flex;flex-direction:column;align-items:center;pointer-events:none;">
         <div style="background:rgba(255,255,255,0.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#09090B;font-size:11px;font-weight:700;padding:3px 10px;border-radius:9999px;border:1px solid rgba(15,23,42,0.12);box-shadow:0 4px 14px rgba(15,23,42,0.16);white-space:nowrap;letter-spacing:-0.01em;">
-          Adajan Home
+          Service location
         </div>
         <div style="position:relative;display:flex;align-items:center;justify-content:center;width:28px;height:28px;margin-top:2px;">
           <span class="animate-pulse-ring" style="position:absolute;width:28px;height:28px;border-radius:9999px;background:rgba(37,99,235,0.32);"></span>
@@ -76,7 +77,7 @@ function buildFloatingProPillIcon(
   isAssigned: boolean
 ): L.DivIcon {
   const etaMins = getEtaMinutes(tech.distance_km);
-  const firstName = tech.name.split(" ")[0];
+  const firstName = tech.name.split(" ")[0].replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 
   if (tech.status === "AVAILABLE" || isAssigned) {
     const active = isHighlighted || isAssigned;
@@ -149,6 +150,7 @@ function buildFloatingProPillIcon(
 }
 
 export default function NeighborhoodMap({
+  origin: {lat, lng},
   technicians,
   selectedTrade,
   highlightedTechId,
@@ -163,7 +165,7 @@ export default function NeighborhoodMap({
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
 
-    const center: L.LatLngExpression = [ADAJAN_CENTER.lat, ADAJAN_CENTER.lng];
+    const center: L.LatLngExpression = [lat, lng];
 
     const map = L.map(containerRef.current, {
       center,
@@ -212,7 +214,7 @@ export default function NeighborhoodMap({
       markersLayerRef.current = null;
       routeLayerRef.current = null;
     };
-  }, []);
+  }, [lat,lng]);
 
   useEffect(() => {
     const markersLayer = markersLayerRef.current;
@@ -249,7 +251,7 @@ export default function NeighborhoodMap({
       });
 
       marker.on("click", () => {
-        onSelectTechnician(tech.id);
+        if (!activeAssignedTechId && tech.status === "AVAILABLE" && tech.distance_km <= 3) onSelectTechnician(tech.id);
       });
 
       marker.addTo(markersLayer);
@@ -265,8 +267,8 @@ export default function NeighborhoodMap({
       const curvePoints = buildCurvedRoutePoints(
         routeTech.lat,
         routeTech.lng,
-        ADAJAN_CENTER.lat,
-        ADAJAN_CENTER.lng
+        lat,
+        lng
       );
 
       L.polyline(curvePoints, {
@@ -287,7 +289,7 @@ export default function NeighborhoodMap({
 
       const bounds = L.latLngBounds([
         [routeTech.lat, routeTech.lng],
-        [ADAJAN_CENTER.lat, ADAJAN_CENTER.lng],
+        [lat, lng],
       ]);
       const isDesktop =
         typeof window !== "undefined" && window.innerWidth >= 1024;
@@ -305,6 +307,7 @@ export default function NeighborhoodMap({
     }
   }, [
     activeAssignedTechId,
+    lat, lng,
     highlightedTechId,
     onSelectTechnician,
     selectedTrade,
@@ -319,8 +322,8 @@ export default function NeighborhoodMap({
     if (isDesktop) {
       map.fitBounds(
         L.latLngBounds([
-          [ADAJAN_CENTER.lat - 0.012, ADAJAN_CENTER.lng - 0.012],
-          [ADAJAN_CENTER.lat + 0.012, ADAJAN_CENTER.lng + 0.012],
+          [lat - 0.012, lng - 0.012],
+          [lat + 0.012, lng + 0.012],
         ]),
         {
           paddingTopLeft: [456, 100],
@@ -331,7 +334,7 @@ export default function NeighborhoodMap({
       );
       return;
     }
-    map.setView([ADAJAN_CENTER.lat, ADAJAN_CENTER.lng], 14, {
+    map.setView([lat, lng], 14, {
       animate: true,
     });
   };
@@ -349,7 +352,7 @@ export default function NeighborhoodMap({
         <button
           type="button"
           onClick={handleRecenter}
-          title="Recenter on Adajan Home"
+          title="Recenter on Service location"
           aria-label="Recenter map"
           className="apple-glass-pill flex h-9 w-9 items-center justify-center rounded-2xl text-[#09090B] transition hover:bg-white"
         >

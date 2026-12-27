@@ -74,13 +74,6 @@ export const EXPO_SAMPLE_PHOTOS: ExpoSamplePhoto[] = [
   },
 ];
 
-export const SCHEDULED_SLOTS: string[] = [
-  "Today, 4–6 PM",
-  "Today, 6–8 PM",
-  "Tomorrow, 10–12 PM",
-  "Tomorrow, 2–4 PM",
-];
-
 /**
  * Honest offline/no-API-key diagnostic helper:
  * - Returns specific diagnoses ONLY for the 3 built-in sample photos OR when the user
