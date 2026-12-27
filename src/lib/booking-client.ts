@@ -14,6 +14,7 @@ interface Reply {
   id: string;
   pin?: string;
   previousBalance?: number;
+  deductedAmount?: number;
   missedPings?: number;
 }
 
@@ -58,6 +59,14 @@ export async function dispatchLocal(
     const state = read();
     const result = transition(state, cmd, Date.now(), issued?.id);
     const { booking, changed, transaction } = result;
+    if (cmd.action === "request") {
+      let profile = localStorage.getItem("kaamigo_customer_profile");
+      if (!profile) {
+        profile = crypto.randomUUID();
+        localStorage.setItem("kaamigo_customer_profile", profile);
+      }
+      booking.customer_feed = "local:" + profile;
+    }
     if (issued?.pin) localStorage.setItem(pinKey(booking.id), issued.pin);
     save({
       ...state,
@@ -70,6 +79,7 @@ export async function dispatchLocal(
     return {
       id: booking.id,
       previousBalance: result.previousBalance,
+      deductedAmount: cmd.action === "start" ? booking.platform_fee_tech : undefined,
       missedPings: changed[0]?.missed_pings,
     };
   });

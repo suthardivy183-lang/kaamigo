@@ -67,6 +67,7 @@ function PartnerDashboard({ partner }: { partner: Technician }) {
     recordWalletTransaction,
   } = useKaamigoStore();
   const nowMs = useKaamigoClock();
+  const partnerFee=demoSettings.service_rules?.partnerFee??30;
 
   const [choosingLocation,setChoosingLocation] = useState(false);
   const [isWalletOpen, setIsWalletOpen] = useState(false);
@@ -210,13 +211,14 @@ function PartnerDashboard({ partner }: { partner: Technician }) {
       await setTechnicianOffline(partner.id);
       return;
     }
-    if (partner.wallet_balance < 30) {
+    if (partner.wallet_balance < partnerFee) {
       setIsWalletOpen(true);
       return;
     }
     await checkInTechnician(partner.id);
   }, [
     checkInTechnician,
+    partnerFee,
     partner.id,
     partner.status,
     partner.wallet_balance,
@@ -224,7 +226,7 @@ function PartnerDashboard({ partner }: { partner: Technician }) {
   ]);
 
   const handleGoOnlineOrRenew = useCallback(async () => {
-    if (partner.wallet_balance < 30) {
+    if (partner.wallet_balance < partnerFee) {
       setIsWalletOpen(true);
       return;
     }
@@ -236,6 +238,7 @@ function PartnerDashboard({ partner }: { partner: Technician }) {
     );
   }, [
     checkInTechnician,
+    partnerFee,
     partner.id,
     partner.wallet_balance,
     pushNotice,

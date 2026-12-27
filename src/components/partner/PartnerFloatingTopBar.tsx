@@ -1,4 +1,5 @@
 "use client";
+import {useServiceRules} from "@/lib/store";
 
 import React from "react";
 import { Star, Wallet } from "lucide-react";
@@ -39,9 +40,10 @@ export function PartnerFloatingTopBar({
   onToggleOnline,
   onOpenWallet,
 }: PartnerFloatingTopBarProps) {
+  const rules=useServiceRules();
   const isAvailable = technician.status === "AVAILABLE";
   const isBusy = technician.status === "BUSY";
-  const isLowBalance = technician.wallet_balance < 30;
+  const isLowBalance = technician.wallet_balance < rules.partnerFee;
   const compactTimer = formatCompactDutyTimer(
     technician.availability_expires_at,
     nowMs

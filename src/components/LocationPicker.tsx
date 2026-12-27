@@ -1,4 +1,5 @@
 "use client";
+import {useServiceRules} from "@/lib/store";
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { LocateFixed, Search, X, House, BriefcaseBusiness, MapPin } from "lucide-react";
@@ -39,6 +40,7 @@ export function LocationPicker({
   onClose: () => void;
   onConfirm: (place: Place) => void | Promise<void>;
 }) {
+  const rules=useServiceRules();
   const modal = useRef<HTMLDialogElement>(null);
   const [point, setPoint] = useState<Point>(initial);
   const [address, setAddress] = useState(initial.address);
@@ -49,7 +51,7 @@ export function LocationPicker({
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
   const [hint, setHint] = useState("Tap the map to adjust the pin.");
-  const within = inZone(point);
+  const within = inZone(point,rules.areaKm);
   useEffect(() => {
     const dialog = modal.current!;
     dialog.showModal();
@@ -245,7 +247,7 @@ export function LocationPicker({
           <p>{hint}</p>
           {!within && (
             <p className="font-bold text-crimson">
-              Outside the 3 km Adajan service area.{" "}
+              Outside the {rules.areaKm} km Adajan service area.{" "}
               <button
                 className="underline"
                 onClick={() =>

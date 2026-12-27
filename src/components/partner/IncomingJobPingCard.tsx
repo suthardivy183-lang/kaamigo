@@ -133,7 +133,7 @@ export function IncomingJobPingCard({
           <ShieldCheck className="h-4 w-4 shrink-0 text-[#34D399]" />
           <span>
             Keep <strong className="text-white">100% of Labor &amp; Parts</strong>{" "}
-            · Only ₹30 flat fee after Start PIN.
+            · Only ₹{booking.platform_fee_tech} flat fee after Start PIN.
           </span>
         </div>
 

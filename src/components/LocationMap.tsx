@@ -1,4 +1,5 @@
 "use client";
+import {useServiceRules} from "@/lib/store";
 import { useEffect, useRef } from "react";
 import L from "leaflet";
 import type { Point } from "@/lib/geo";
@@ -12,6 +13,7 @@ export default function LocationMap({
   point: Point;
   onPick: (p: Point) => void;
 }) {
+  const rules=useServiceRules();
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const marker = useRef<L.CircleMarker | null>(null);
@@ -24,7 +26,7 @@ export default function LocationMap({
       maxZoom: 19,
     }).addTo(instance);
     L.circle(ADAJAN_CENTER, {
-      radius: 3000,
+      radius: rules.areaKm*1000,
       color: "#be1e36",
       weight: 2,
       fillOpacity: 0.035,
@@ -47,11 +49,11 @@ export default function LocationMap({
       instance.remove();
       map.current = null;
     };
-  }, [onPick]);
+  }, [onPick,rules.areaKm]);
   useEffect(() => {
     marker.current?.setLatLng([lat, lng]);
     map.current?.panTo([lat, lng], { animate: false });
-  }, [lat, lng]);
+  }, [lat, lng, rules.areaKm]);
   return (
     <div
       ref={box}

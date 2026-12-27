@@ -12,7 +12,10 @@ export function JobContact({ booking, partner = false }: { booking: Booking; par
   const [error, setError] = useState("");
   const options = partner ? fromPartner : fromCustomer;
   const incoming = partner ? fromCustomer : fromPartner;
-  const updates = booking.activity?.filter((e) => incoming.includes(e.kind as QuickMessage)) ?? [];
+  const updates =
+    booking.activity?.filter(
+      (e) => e.partner === booking.technician_id && incoming.includes(e.kind as QuickMessage),
+    ) ?? [];
   async function send(kind: QuickMessage) {
     if (!booking.technician_id || sending) return;
     setSending(kind);
@@ -42,7 +45,9 @@ export function JobContact({ booking, partner = false }: { booking: Booking; par
       </div>
       <div className="mt-2 flex flex-wrap gap-2">
         {options.map((kind) => {
-          const sent = booking.activity?.some((e) => e.kind === kind);
+          const sent = booking.activity?.some(
+            (e) => e.kind === kind && e.partner === booking.technician_id,
+          );
           return (
             <button
               key={kind}

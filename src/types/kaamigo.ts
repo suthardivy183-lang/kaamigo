@@ -48,14 +48,35 @@ export interface Technician {
   is_demo_live_pro: boolean;
 }
 
+export interface ServiceRules {
+  customerFee:number;
+  partnerFee:number;
+  areaKm:number;
+}
+export type CaseType = "Complaint" | "Bill dispute" | "Report technician" | "Refund" | "Rework";
+export interface SupportCase {
+  category: CaseType;
+  partner:string;
+  detail:string;
+  opened:number;
+  status:"Open" | "In review" | "Resolved";
+  replies:{at:number;message:string}[];
+}
+export type LedgerAction = "collection" | "refund" | "reversal";
+export interface BookingOperations {
+  cases?:SupportCase[];
+  ledger?:Partial<Record<LedgerAction,{at:number;reference:string;amount:number}>>;
+}
 export type QuickMessage = "ARRIVED" | "CALL_ME" | "AT_GATE" | "WAIT";
 export type BookingEvent = {
-  kind: BookingStatus | QuickMessage | "REWORK" | "REASSIGNED" | "LOW_WALLET";
+  kind: BookingStatus | QuickMessage | "REWORK" | "REASSIGNED" | "LOW_WALLET" | "CASE_OPEN" | "CASE_UPDATE" | "REFUND" | "REVERSAL";
   at: number;
   partner: string;
 };
 
 export interface Booking {
+  operations?:BookingOperations | null;
+  area_km?:number|null;
   activity?: BookingEvent[] | null;
   visit_at?: number | null;
   customer_feed?: string | null;
@@ -106,6 +127,7 @@ export interface WalletTransaction {
 }
 
 export interface DemoSettings {
+  service_rules?: ServiceRules | null;
   id?: number;
   demo_speed_mode: boolean;
   updated_at?: string;

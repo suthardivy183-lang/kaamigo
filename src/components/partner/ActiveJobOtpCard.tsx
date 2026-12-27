@@ -153,7 +153,7 @@ export function ActiveJobOtpCard({
             Enter Customer Start PIN
           </span>
           <span className="text-[11px] font-medium text-slate-400">
-            ₹30 flat fee on verify
+            ₹{booking.platform_fee_tech} flat fee on verify
           </span>
         </div>
 

@@ -118,7 +118,7 @@ export function DemoRoleSwitcher() {
     },
     {
       href: "/admin",
-      label: "Expo Command Center",
+      label: "Admin operations",
       shortLabel: "Admin",
       icon: LayoutDashboard,
       active: pathname?.startsWith("/admin") ?? false,

@@ -39,14 +39,17 @@ async function commit(
   const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
   const [pros, jobs, settings] = await Promise.all([
     db.from("technicians").select("*"),
-    cmd.action === "request" || cmd.action === "decline" || cmd.action === "expire"
+    cmd.action === "assign" ||
+    cmd.action === "request" ||
+    cmd.action === "decline" ||
+    cmd.action === "expire"
       ? db
           .from("bookings")
           .select("*")
           .in("status", ["REQUESTED", "ACCEPTED", "IN_PROGRESS", "BILLED"])
       : db.from("bookings").select("*").eq("id", id),
-    cmd.action === "pay"
-      ? db.from("demo_settings").select("demo_speed_mode").eq("id", 1).single()
+    cmd.action === "pay" || cmd.action === "request"
+      ? db.from("demo_settings").select("demo_speed_mode,service_rules").eq("id", 1).single()
       : null,
   ]);
   if (pros.error || jobs.error || settings?.error) throw new Error("Load failed");
@@ -126,6 +129,10 @@ export async function POST(req: Request) {
         "expire",
         "cancel",
         "signal",
+        "file",
+        "review",
+        "ledger",
+        "assign",
         "bill",
         "pay",
       ].includes(cmd.action)
@@ -145,12 +152,21 @@ export async function POST(req: Request) {
       return Response.json({ id, pin });
     }
     if (!key) throw new DispatchError("Server booking configuration is incomplete.");
+    if (
+      ["review", "ledger", "assign"].includes(cmd.action) &&
+      process.env.KAAMIGO_DEMO_ADMIN !== "true"
+    )
+      return Response.json(
+        { error: "Cloud admin changes are disabled. Enable only in a trusted demo." },
+        { status: 403 },
+      );
     const result = await commit(url, key, cmd, id, req.headers.get("x-kaamigo-device"));
     after(() => pushUpdates(result.booking));
     return Response.json({
       id,
       pin,
       previousBalance: result.previousBalance,
+      deductedAmount: cmd.action === "start" ? result.booking.platform_fee_tech : undefined,
       missedPings: result.changed[0]?.missed_pings,
     });
   } catch (error) {

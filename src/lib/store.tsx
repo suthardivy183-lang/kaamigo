@@ -9,6 +9,8 @@ import React, {
   useRef,
   useState,
 } from "react";
+import {validRules, defaults, type OfficeCommand} from "@/lib/operations";
+import type {ServiceRules} from "@/types/kaamigo";
 import { dispatchLocal, pinKey, sendCommand } from "@/lib/booking-client";
 import { available, type DispatchCommand, type DigitalBillPayload, type RequestDetails } from "@/lib/dispatch";
 import { jobPoint } from "@/lib/geo";
@@ -112,6 +114,8 @@ export interface KaamigoStoreContextValue {
       created_at?: string;
     }
   ) => Promise<void>;
+  office: (cmd:OfficeCommand)=>Promise<void>;
+  saveRules: (rules:ServiceRules)=>Promise<void>;
   setDemoSpeedMode: (enabled: boolean) => Promise<void>;
   triggerGhostExpiryCountdown: (techId?: string) => Promise<Technician | null>;
   resetDemoData: () => Promise<void>;
@@ -549,7 +553,7 @@ export function KaamigoProvider({ children }: { children: React.ReactNode }) {
       const due = bookings.filter(b => {
         if (b.status !== "REQUESTED" || !b.technician_id || !b.offer_expires_at) return false;
         const pro = technicians.find(t => t.id === b.technician_id);
-        return Date.parse(b.offer_expires_at) <= now || !pro || !available(pro, jobPoint(b), now);
+        return Date.parse(b.offer_expires_at) <= now || !pro || !available(pro, jobPoint(b), now,b.platform_fee_tech,b.area_km??defaults.areaKm);
       });
       pending = true;
       try {
@@ -585,9 +589,9 @@ export function KaamigoProvider({ children }: { children: React.ReactNode }) {
 
   const verifyStartOtpAndDeductFee = useCallback(async (id:string,partner:string,pin:string) => {
     try {
-      const { previousBalance } = await dispatch({action:"start",id,partner,pin});
-      if (previousBalance === undefined) throw new Error("Could not confirm the start fee.");
-      return { ok:true, previousBalance, newBalance:previousBalance - 30, deductedAmount:30 };
+      const { previousBalance,deductedAmount } = await dispatch({action:"start",id,partner,pin});
+      if (previousBalance === undefined || deductedAmount===undefined) throw new Error("Could not confirm the start fee.");
+      return { ok:true, previousBalance, newBalance:previousBalance - deductedAmount, deductedAmount };
     } catch (err) {
       return { ok:false, error:err instanceof Error ? err.message : "Could not start the job." };
     }
@@ -638,6 +642,21 @@ export function KaamigoProvider({ children }: { children: React.ReactNode }) {
     [persistAndBroadcastLocal, syncMode]
   );
 
+  const office=useCallback(async(cmd:OfficeCommand)=>{await dispatch(cmd);},[dispatch]);
+  const saveRules=useCallback(async(rules:ServiceRules)=>{
+    if(!validRules(rules))throw new Error("Fees must be whole rupees from 1 to 500. Select a service area.");
+    if(isSupabaseConfigured){
+      if(syncMode!=="supabase")throw new Error("Reconnect to the booking database.");
+      const res=await fetch("/api/service-rules",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(rules)});
+      if(!res.ok)throw new Error(res.status===403?"Cloud admin changes are disabled.":"Settings could not be saved.");
+      await loadFromSupabase();
+      return;
+    }
+    await navigator.locks.request("kaamigo-dispatch",()=>{
+      const current=readLocalSnapshot();
+      persistAndBroadcastLocal({...current,demo_settings:{...current.demo_settings,service_rules:rules}},true);
+    });
+  },[loadFromSupabase,persistAndBroadcastLocal,syncMode]);
   const setDemoSpeedMode = useCallback(
     async (enabled: boolean) => {
       const current = syncMode === "local-broadcast" ? readLocalSnapshot() : snapshotRef.current;
@@ -858,6 +877,8 @@ export function KaamigoProvider({ children }: { children: React.ReactNode }) {
       completeBookingPayment,
       submitBookingRating,
       recordWalletTransaction,
+      office,
+      saveRules,
       setDemoSpeedMode,
       triggerGhostExpiryCountdown,
       resetDemoData,
@@ -884,6 +905,8 @@ export function KaamigoProvider({ children }: { children: React.ReactNode }) {
       completeBookingPayment,
       submitBookingRating,
       recordWalletTransaction,
+      office,
+      saveRules,
       setDemoSpeedMode,
       triggerGhostExpiryCountdown,
       resetDemoData,
@@ -912,4 +935,8 @@ export function useKaamigoStore(): KaamigoStoreContextValue {
 
 export function useKaamigoClock(): number {
   return useContext(KaamigoClockContext);
+}
+
+export function useServiceRules(){
+ return useKaamigoStore().demoSettings.service_rules??defaults;
 }

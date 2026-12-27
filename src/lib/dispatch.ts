@@ -1,4 +1,17 @@
-import type { Booking, QuickMessage, Technician, WalletTransaction } from "@/types/kaamigo";
+import {
+  caseChange,
+  ledgerChange,
+  defaults,
+  validRules,
+  type OfficeCommand,
+} from "@/lib/operations";
+import type {
+  DemoSettings,
+  Booking,
+  QuickMessage,
+  Technician,
+  WalletTransaction,
+} from "@/types/kaamigo";
 import { distance, inZone, jobPoint, radiusKm, type Point } from "@/lib/geo";
 
 export type RequestDetails = Pick<
@@ -22,6 +35,7 @@ export type DigitalBillPayload = Pick<
   "labor_amount" | "parts_amount" | "receipt_photo_url" | "hardware_shop_name" | "hardware_bill_no"
 >;
 export type DispatchCommand =
+  | OfficeCommand
   | { action: "signal"; id: string; partner: string; kind: QuickMessage | "REWORK" }
   | { action: "bill"; id: string; partner: string; bill: DigitalBillPayload }
   | { action: "pay"; id: string; partner: string; method: "UPI" | "CASH" }
@@ -30,7 +44,7 @@ export type DispatchCommand =
   | { action: "start"; id: string; partner: string; pin: string }
   | { action: "cancel"; id: string };
 export interface DispatchState {
-  demo_settings?: { demo_speed_mode: boolean };
+  demo_settings?: DemoSettings;
   technicians: Technician[];
   bookings: Booking[];
 }
@@ -71,16 +85,33 @@ function visitOptions(now: number) {
   return slots.slice(0, 4);
 }
 export const isOpen = (b: Booking) => !["CANCELLED", "COMPLETED"].includes(b.status);
-export function available(t: Technician, point: Point, now: number) {
+export function available(
+  t: Technician,
+  point: Point,
+  now: number,
+  fee = defaults.partnerFee,
+  area = defaults.areaKm,
+) {
   return (
     t.status === "AVAILABLE" &&
     t.verified &&
     (!t.application || t.application.status === "ACTIVE") &&
-    t.wallet_balance >= 30 &&
+    t.wallet_balance >= fee &&
     Date.parse(t.availability_expires_at ?? "") > now &&
-    inZone(t) &&
-    inZone(point) &&
+    inZone(t, area) &&
+    inZone(point, area) &&
     distance(t, point) <= radiusKm
+  );
+}
+export function replacement(b: Booking, p: Technician, jobs: Booking[], now: number) {
+  return (
+    ["REQUESTED", "ACCEPTED"].includes(b.status) &&
+    p.id !== b.technician_id &&
+    !b.attempted_ids?.includes(p.id) &&
+    p.trade === b.trade &&
+    p.visiting_fee <= (b.max_visit_fee ?? 0) &&
+    !reserved(jobs, p.id) &&
+    available(p, jobPoint(b), now, b.platform_fee_tech, b.area_km ?? defaults.areaKm)
   );
 }
 export function reserved(bookings: Booking[], id: string) {
@@ -97,16 +128,29 @@ export function transition(
   issuedId?: string,
 ): DispatchResult {
   const result = evolve(state, cmd, now, issuedId);
+  if (cmd.action === "ledger" && cmd.entry === "collection") return result;
   const b = result.booking;
   const partner = b.technician_id!;
   const kind =
-    cmd.action === "signal"
-      ? cmd.kind
-      : cmd.action !== "request" && b.status === "REQUESTED"
-        ? "REASSIGNED"
-        : b.status;
+    cmd.action === "file"
+      ? "CASE_OPEN"
+      : cmd.action === "review"
+        ? "CASE_UPDATE"
+        : cmd.action === "ledger"
+          ? cmd.entry === "refund"
+            ? "REFUND"
+            : "REVERSAL"
+          : cmd.action === "signal"
+            ? cmd.kind
+            : cmd.action !== "request" && b.status === "REQUESTED"
+              ? "REASSIGNED"
+              : b.status;
   b.activity = [...(b.activity ?? []), { kind, at: now, partner }];
-  if (result.transaction && result.transaction.balance_after < 30)
+  if (
+    cmd.action === "start" &&
+    result.transaction &&
+    result.transaction.balance_after < b.platform_fee_tech
+  )
     b.activity.push({ kind: "LOW_WALLET", at: now, partner });
   return result;
 }
@@ -121,15 +165,18 @@ function evolve(
   const iso = new Date(now).toISOString();
   const deadline = new Date(now + OFFER_MS).toISOString();
   if (cmd.action === "request") {
+    const rules = state.demo_settings?.service_rules ?? defaults;
+    if (!validRules(rules))
+      throw new DispatchError("Service settings are invalid. Contact support.");
     const d = cmd.details;
-    const t = technicians.find((t) => t.id === d.technician_id);
+    const t = technicians.find((t) => t.id === d?.technician_id);
     if (
       !issuedId ||
       !d ||
       typeof d.customer_address !== "string" ||
       !d.customer_address.trim() ||
       d.customer_address.length > 200 ||
-      !inZone(jobPoint(d))
+      !inZone(jobPoint(d), rules.areaKm)
     ) {
       throw new DispatchError("Choose an address in the Adajan service area.");
     }
@@ -153,7 +200,7 @@ function evolve(
     if (
       !t ||
       t.trade !== d.trade ||
-      !available(t, jobPoint(d), now) ||
+      !available(t, jobPoint(d), now, rules.partnerFee, rules.areaKm) ||
       reserved(bookings, t.id) ||
       t.visiting_fee !== d.max_visit_fee
     ) {
@@ -189,8 +236,9 @@ function evolve(
       status: "REQUESTED",
       start_otp: "----",
       otp_verified_at: null,
-      platform_fee_customer: 20,
-      platform_fee_tech: 30,
+      platform_fee_customer: rules.customerFee,
+      platform_fee_tech: rules.partnerFee,
+      area_km: rules.areaKm,
       wallet_deducted: false,
       labor_amount: 0,
       parts_amount: 0,
@@ -216,12 +264,41 @@ function evolve(
   }
   const t = technicians.find((row) => row.id === b.technician_id);
   if (!t) throw new DispatchError("Technician not found.");
+  if (cmd.action === "assign") {
+    const target = technicians.find((p) => p.id === cmd.to);
+    if (!target || !replacement(b, target, bookings, now))
+      throw new DispatchError(
+        "Choose a free technician in range at or below the original visit fee.",
+      );
+    const release: Technician = {
+      ...t,
+      status: Date.parse(t.availability_expires_at ?? "") > now ? "AVAILABLE" : "EXPIRED",
+    };
+    return {
+      booking: {
+        ...b,
+        technician_id: target.id,
+        status: "REQUESTED",
+        offer_expires_at: deadline,
+        attempted_ids: [...(b.attempted_ids ?? [t.id]), target.id],
+      },
+      changed: b.status === "ACCEPTED" ? [release] : [],
+    };
+  }
+  if (cmd.action === "file" || cmd.action === "review" || cmd.action === "ledger") {
+    try {
+      if (cmd.action === "ledger") return ledgerChange(b, t, cmd, now);
+      return { booking: caseChange(b, cmd, now), changed: [] };
+    } catch (err) {
+      throw new DispatchError(err instanceof Error ? err.message : "Could not save the update.");
+    }
+  }
   if (cmd.action === "signal") {
     const allowed =
       cmd.kind === "REWORK"
         ? b.status === "COMPLETED" && Date.parse(b.warranty_expires_at ?? "") > now
         : b.status === "ACCEPTED" && ["ARRIVED", "CALL_ME", "AT_GATE", "WAIT"].includes(cmd.kind);
-    if (!allowed || b.activity?.some((event) => event.kind === cmd.kind))
+    if (!allowed || b.activity?.some((event) => event.kind === cmd.kind && event.partner === t.id))
       throw new DispatchError("This message has already been sent or the visit has changed.");
     return { booking: { ...b }, changed: [] };
   }
@@ -296,8 +373,9 @@ function evolve(
     if (b.status !== "ACCEPTED" || b.wallet_deducted || t.status !== "BUSY") {
       throw new DispatchError("Only an accepted job can be started once.");
     }
-    if (t.wallet_balance < 30) throw new DispatchError("Recharge your wallet to at least ₹30.");
-    const balance = t.wallet_balance - 30;
+    if (t.wallet_balance < b.platform_fee_tech)
+      throw new DispatchError(`Recharge your wallet to at least ₹${b.platform_fee_tech}.`);
+    const balance = t.wallet_balance - b.platform_fee_tech;
     return {
       booking: { ...b, status: "IN_PROGRESS", wallet_deducted: true, otp_verified_at: iso },
       changed: [{ ...t, wallet_balance: balance }],
@@ -306,16 +384,22 @@ function evolve(
         id: "start-" + b.id,
         technician_id: t.id,
         booking_id: b.id,
-        amount: -30,
+        amount: -b.platform_fee_tech,
         balance_after: balance,
-        description: "Flat ₹30 job fee deducted (Start PIN verified)",
+        description: `Flat ₹${b.platform_fee_tech} job fee deducted (Start PIN verified)`,
         created_at: iso,
       },
     };
   }
   if (b.status !== "REQUESTED") throw new DispatchError("This offer has closed.");
   const expired = Date.parse(b.offer_expires_at ?? "") <= now;
-  const eligible = available(t, jobPoint(b), now);
+  const eligible = available(
+    t,
+    jobPoint(b),
+    now,
+    b.platform_fee_tech,
+    b.area_km ?? defaults.areaKm,
+  );
   if (cmd.action === "accept") {
     if (expired || !eligible) throw new DispatchError("This offer is no longer available.");
     return {
@@ -343,7 +427,7 @@ function evolve(
         p.trade === b.trade &&
         !tried.includes(p.id) &&
         p.visiting_fee <= (b.max_visit_fee ?? t.visiting_fee) &&
-        available(p, point, now) &&
+        available(p, point, now, b.platform_fee_tech, b.area_km ?? defaults.areaKm) &&
         !reserved(bookings, p.id),
     )
     .sort((a, b) => distance(a, point) - distance(b, point))[0];

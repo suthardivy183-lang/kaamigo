@@ -1,4 +1,5 @@
 "use client";
+import {useServiceRules} from "@/lib/store";
 
 import React, { useState } from "react";
 import {
@@ -28,6 +29,7 @@ export function PartnerWalletDrawer({
   onClose,
   onAddUpiRecharge,
 }: PartnerWalletDrawerProps) {
+  const rules=useServiceRules();
   const [isRecharging, setIsRecharging] = useState(false);
   const [justRecharged, setJustRecharged] = useState(false);
 
@@ -60,7 +62,7 @@ export function PartnerWalletDrawer({
                 Prepaid Partner Wallet Ledger
               </h2>
               <p className="text-[11px] text-slate-400">
-                Flat ₹30 per Start-OTP • 0% cut on labor &amp; parts
+                Flat ₹{rules.partnerFee} per Start-OTP • 0% cut on labor &amp; parts
               </p>
             </div>
           </div>
@@ -89,10 +91,10 @@ export function PartnerWalletDrawer({
                 <p className="mt-1 text-xs text-slate-300">
                   Covers{" "}
                   <strong className="text-[#34D399]">
-                    {Math.max(0, Math.floor(technician.wallet_balance / 30))}{" "}
+                    {Math.max(0, Math.floor(technician.wallet_balance / rules.partnerFee))}{" "}
                     verified jobs
                   </strong>{" "}
-                  at ₹30/job
+                  at ₹{rules.partnerFee}/job
                 </p>
               </div>
 

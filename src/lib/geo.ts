@@ -18,13 +18,13 @@ export function distance(a: Point, b: Point) {
   return 12742 * Math.asin(Math.sqrt(Math.min(1, h)));
 }
 
-export function inZone(p: Point) {
+export function inZone(p: Point, areaKm=radiusKm) {
   return (
     Number.isFinite(p.lat) &&
     Number.isFinite(p.lng) &&
     Math.abs(p.lat) <= 90 &&
     Math.abs(p.lng) <= 180 &&
-    distance(p, ADAJAN_CENTER) <= radiusKm
+    distance(p, ADAJAN_CENTER) <= areaKm
   );
 }
 

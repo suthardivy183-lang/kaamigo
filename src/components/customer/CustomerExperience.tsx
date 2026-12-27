@@ -1,4 +1,6 @@
 "use client";
+import {BookingHelp} from "@/components/customer/BookingHelp";
+import {useServiceRules} from "@/lib/store";
 import {NotificationHub} from "@/components/Notifications";
 
 import React, { useCallback, useMemo, useRef, useState } from "react";
@@ -73,6 +75,7 @@ function sleep(ms: number): Promise<void> {
 
 export function CustomerExperience() {
   const { user } = useAuth();
+  const rules=useServiceRules();
   const {
     technicians: allPros,
     bookings: allJobs,
@@ -109,9 +112,9 @@ export function CustomerExperience() {
     const pro = withDistance(t,origin);
     if (t.status !== "AVAILABLE") return pro;
     if (reserved(allJobs,t.id)) return {...pro,status:"BUSY" as const};
-    if (!t.verified || t.wallet_balance < 30 || !inZone(t)) return {...pro,status:"OFFLINE" as const};
+    if (!t.verified || t.wallet_balance < rules.partnerFee || !inZone(t,rules.areaKm) || !inZone(origin,rules.areaKm)) return {...pro,status:"OFFLINE" as const};
     return pro;
-  }),[allPros,allJobs,origin]);
+  }),[allPros,allJobs,origin,rules]);
 
   const availableTradePros = useMemo(
     () =>
@@ -714,6 +717,7 @@ export function CustomerExperience() {
                       </>
                     ) : (
                       activeTrackedBooking && (
+                        <>
                         <LiveBookingTracker
                           booking={activeTrackedBooking}
                           technician={technicians.find(
@@ -730,6 +734,8 @@ export function CustomerExperience() {
                             setStep("home");
                           }}
                         />
+                        <BookingHelp key={activeTrackedBooking.id} booking={activeTrackedBooking}/>
+                        </>
                       )
                     )}
                   </div>
@@ -739,7 +745,7 @@ export function CustomerExperience() {
               {/* Clean Frosted Bottom CTA Dock (Step 3 — 21st.dev Liquid Glass Button) */}
               {isHydrated && step === "pros" && (
                 <div className="shrink-0 border-t border-black/[0.06] bg-white/80 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl sm:px-5 lg:pb-3">
-                  {selectedPro && <p className="mb-2 text-center text-[11px] text-slate-muted">After 60s or a decline, we’ll try another nearby pro at this fee or less.</p>}
+                  {selectedPro && <p className="mb-2 text-center text-[11px] text-slate-muted">₹{rules.customerFee} platform fee at checkout. After 60s or a decline, we’ll try another nearby pro at this fee or less.</p>}
                   {selectedPro ? (
                     <LiquidButton
                       key={selectedPro.id}

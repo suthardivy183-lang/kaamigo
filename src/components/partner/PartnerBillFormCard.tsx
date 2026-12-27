@@ -108,7 +108,7 @@ export function PartnerBillFormCard({
             </div>
           )}
           <div className="flex justify-between border-t border-white/10 pt-2 font-heading text-sm font-black text-white">
-            <span>Customer Total (+ ₹20 fee)</span>
+            <span>Customer Total (+ ₹{platformFeeCustomer} fee)</span>
             <span>{formatINR(billedTotal)}</span>
           </div>
         </div>

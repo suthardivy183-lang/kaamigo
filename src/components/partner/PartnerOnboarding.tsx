@@ -19,7 +19,7 @@ const messages = {
   ],
   ACTIVE: [
     "Ready for work",
-    "Open your dashboard and go online when you’re available. New partners need at least ₹30 in their demo wallet.",
+    "Open your dashboard and go online when you’re available. Check your wallet balance before taking jobs.",
   ],
   REJECTED: [
     "Changes requested",
@@ -32,7 +32,7 @@ const messages = {
 };
 
 export function PartnerOnboarding() {
-  const { isHydrated } = useKaamigoStore();
+  const { isHydrated, demoSettings } = useKaamigoStore();
   const { profiles, selected, select } = usePartnerProfile();
   const [mode, setMode] = useState<"new" | "edit" | null>(null);
   const [warning, setWarning] = useState("");
@@ -83,7 +83,7 @@ export function PartnerOnboarding() {
             </p>
           </div>
           <p className="mt-5 max-w-xs text-sm leading-relaxed text-white/85 lg:text-base">
-            Keep your full labour and parts charges. Kaamigo deducts ₹30 when you start a job with
+            Keep your full labour and parts charges. Kaamigo deducts ₹{demoSettings.service_rules?.partnerFee ?? 30} when you start a job with
             the customer’s PIN.
           </p>
         </aside>

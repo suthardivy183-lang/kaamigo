@@ -1,6 +1,9 @@
 -- Apply after schema.sql. Resolve existing overlapping open jobs before migrating.
 begin;
+alter table public.demo_settings add column if not exists service_rules jsonb;
 alter table public.bookings
+  add column if not exists operations jsonb,
+  add column if not exists area_km integer,
   add column if not exists offer_expires_at timestamptz,
   add column if not exists attempted_ids text[],
   add column if not exists max_visit_fee integer,
@@ -32,7 +35,7 @@ begin
     if not found or current_pro is distinct from old_pro then
       raise exception 'Partner changed' using errcode='40001';
     end if;
-    if current_pro.id = next_job.technician_id and (next_job.status = 'REQUESTED' or
+    if current_pro.id = next_job.technician_id and ((next_job.status = 'REQUESTED' and (before_job is null or before_job->>'technician_id' is distinct from next_job.technician_id)) or
        (next_job.status = 'ACCEPTED' and before_job->>'status' = 'REQUESTED'))
        and (current_pro.status <> 'AVAILABLE' or current_pro.availability_expires_at <= clock_timestamp()) then
       raise exception 'No longer available' using errcode='40001';
@@ -50,7 +53,7 @@ begin
     update public.bookings set status=next_job.status, technician_id=next_job.technician_id,
       attempted_ids=next_job.attempted_ids, offer_expires_at=next_job.offer_expires_at,
       cancel_reason=next_job.cancel_reason, otp_verified_at=next_job.otp_verified_at,
-      updated_activity_at=next_job.updated_activity_at, activity=next_job.activity, labor_amount=next_job.labor_amount, parts_amount=next_job.parts_amount,
+      operations=next_job.operations, updated_activity_at=next_job.updated_activity_at, activity=next_job.activity, labor_amount=next_job.labor_amount, parts_amount=next_job.parts_amount,
       receipt_photo_url=next_job.receipt_photo_url, hardware_shop_name=next_job.hardware_shop_name,
       hardware_bill_no=next_job.hardware_bill_no, payment_method=next_job.payment_method,
       warranty_expires_at=next_job.warranty_expires_at, wallet_deducted=next_job.wallet_deducted where id=next_job.id;

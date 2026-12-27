@@ -1,4 +1,5 @@
 "use client";
+import {useServiceRules} from "@/lib/store";
 
 import React from "react";
 import {
@@ -13,7 +14,7 @@ import { formatINR, formatLiveCountdownClock } from "@/lib/format";
 import { LiquidButton } from "@/components/ui/liquid-glass-button";
 import type { Technician } from "@/types/kaamigo";
 
-const LOW_WALLET_THRESHOLD = 30;
+
 const REAL_RENEWAL_ALERT_MS = 15 * 60 * 1000;
 const DEMO_RENEWAL_ALERT_MS = 10 * 1000;
 
@@ -36,8 +37,9 @@ export function PartnerDutySheet({
   onGoOnlineOrRenew,
   onOpenWallet,
 }: PartnerDutySheetProps) {
+  const rules=useServiceRules();
   const isAvailable = technician.status === "AVAILABLE";
-  const isLowBalance = technician.wallet_balance < LOW_WALLET_THRESHOLD;
+  const isLowBalance = technician.wallet_balance < rules.partnerFee;
   const isOnCooldown = !isAvailable && technician.missed_pings >= 2;
 
   const remainingMs =
@@ -167,10 +169,10 @@ export function PartnerDutySheet({
       {isLowBalance ? (
         <div className="rounded-2xl border border-amber-500/40 bg-amber-500/15 p-3.5">
           <p className="text-xs font-bold text-amber-200">
-            Wallet below ₹30 ({formatINR(technician.wallet_balance)})
+            Wallet below ₹{rules.partnerFee} ({formatINR(technician.wallet_balance)})
           </p>
           <p className="mt-0.5 text-[11px] text-amber-100/80">
-            Keep at least ₹30 in wallet to accept jobs.
+            Keep at least ₹{rules.partnerFee} in wallet to accept jobs.
           </p>
           <button
             type="button"
@@ -192,7 +194,7 @@ export function PartnerDutySheet({
             <span>GO ONLINE (2 HOURS)</span>
           </LiquidButton>
           <p className="text-center text-[11px] font-medium text-slate-400">
-            0% labor cut · ₹30 on Start PIN
+            0% labor cut · ₹{rules.partnerFee} on Start PIN
           </p>
         </div>
       )}

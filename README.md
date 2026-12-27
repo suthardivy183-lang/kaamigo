@@ -105,3 +105,17 @@ Open the bell on the customer or partner screen. Each inbox follows the booking 
 - **Before public launch** replace the existing open demo database policies and bind partner selection, subscriptions and booking commands to authenticated accounts. This build uses the booking browser and selected demo partner for routing. These are not identity checks. Keep push testing on trusted devices.
 
 Run `node --experimental-strip-types --test tests/notifications.test.mjs` on Node 22.6+ to check role filtering, reassignment, expiry, reminder timing and the device payload.
+
+## Admin operations and customer support
+
+Open `/admin` to review support cases, monitor bookings, search customers, manage partner applications, review reported technicians and reconcile platform fees. The previous exhibition dashboard is under **Demo tools**. Use sample records while authentication and private database policies are pending.
+
+- Customers can open **Help with this booking** from the booking tracker or booking history. Each booking accepts one case per category. Existing rework requests appear automatically. An admin response updates the customer’s booking and inbox. Resolving a case does not schedule a visit or send money.
+- Reassignment releases the current technician and opens a new offer. The replacement must be available, in range, qualified, not previously attempted and within the original visiting fee. Work cannot be reassigned after PIN verification.
+- Customer records group bookings from one browser. Legacy bookings without a browser identifier stay separate. The grouping is for demo operations only.
+- Settings apply to new bookings. The service area covers a radius of 1, 2 or 3 km around Adajan. The maximum travel distance remains 3 km. Each booking stores its original fees and area.
+- Finance separates expected fees, simulated wallet debits, manually recorded customer fee collections and external customer fee refunds. Enter a non-sensitive receipt reference only after checking the payment externally. A partner fee reversal credits the demo wallet once and adds a matching ledger entry. Payment gateway integration is pending.
+
+The local demo works across tabs with no credentials. For an isolated Supabase demo, reapply [dispatch.sql](supabase/dispatch.sql) before updating the app. The server flag `KAAMIGO_DEMO_ADMIN=true` enables shared reassignment, case replies, fee reconciliation and settings changes for everyone on that demo. Leave it off on public deployments. Existing demo database policies and onboarding tools still allow public changes. Access controls are required before handling real data.
+
+Run `node --experimental-strip-types --test tests/*.test.mjs` for support, financial and notification regression checks.

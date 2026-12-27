@@ -11,6 +11,9 @@ export const fromCustomer: QuickMessage[] = ["AT_GATE", "WAIT"];
 type Kind = BookingEvent["kind"] | "VISIT" | "WARRANTY";
 type Copy = Partial<Record<Kind, [string, string]>>;
 const customerCopy: Copy = {
+  CASE_OPEN: ["Support request received", "Track your case in this booking."],
+  CASE_UPDATE: ["Support replied", "View the response in your booking."],
+  REFUND: ["Refund recorded", "Support recorded a refund of the customer platform fee."],
   REASSIGNED: ["Finding another technician", "Your request went to another nearby technician."],
   ACCEPTED: ["Booking accepted", "Your technician confirmed the visit."],
   IN_PROGRESS: ["Work started", "Your start PIN was verified."],
@@ -24,12 +27,13 @@ const customerCopy: Copy = {
   REWORK: ["Rework requested", "Your request is in the technician’s inbox."],
 };
 const partnerCopy: Copy = {
+  REVERSAL: ["Job fee returned", "Check your updated wallet balance."],
   REQUESTED: ["New job request", "Open Kaamigo to review the offer before it expires."],
   CANCELLED: ["Customer cancelled", "This visit has been cancelled."],
   COMPLETED: ["Payment recorded", "The customer marked this bill as paid."],
   AT_GATE: ["Customer update", messages.AT_GATE],
   WAIT: ["Customer update", messages.WAIT],
-  LOW_WALLET: ["Low wallet balance", "Top up to at least ₹30 to receive new jobs."],
+  LOW_WALLET: ["Low wallet balance", "Top up your wallet to receive new jobs."],
   REWORK: ["Free rework requested", "The customer requested a warranty visit."],
   VISIT: ["Upcoming job", "Your scheduled visit starts within 30 minutes."],
 };
@@ -53,6 +57,7 @@ export function notices(b: Booking, partner: string | undefined, now: number): N
   const visit = b.visit_at;
   function add(kind: Kind, at: number, pro: string, until = at + 3600000) {
     if (partner && partner !== pro) return;
+    if (pro !== assigned && (kind === "ACCEPTED" || kind in messages)) return;
     const noMatch = kind === "CANCELLED" && b.cancel_reason === "NO_MATCH";
     const copy = noMatch
       ? partner
@@ -72,7 +77,9 @@ export function notices(b: Booking, partner: string | undefined, now: number): N
     )
       until = 0;
     items.push({
-      id: [partner || "customer", b.id, kind, pro].join("/"),
+      id: [partner || "customer", b.id, kind, pro, ...(kind.startsWith("CASE_") ? [at] : [])].join(
+        "/",
+      ),
       bookingId: b.id,
       kind,
       at,
@@ -83,7 +90,7 @@ export function notices(b: Booking, partner: string | undefined, now: number): N
   }
   for (const event of events) add(event.kind, event.at, event.partner);
   if (visit && b.status === "ACCEPTED" && visit - 1800000 <= now && now < visit) {
-    const accepted = events.find((e) => e.kind === "ACCEPTED");
+    const accepted = events.find((e) => e.kind === "ACCEPTED" && e.partner === assigned);
     if (!accepted || accepted.at <= visit - 1800000) add("VISIT", visit - 1800000, assigned, visit);
   }
   if (
